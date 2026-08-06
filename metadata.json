@@ -1,0 +1,6 @@
+{
+  "name": "Datawatch",
+  "description": "A one stop destination for financial data, information, market analytics, watchlists, and user portfolio tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,27 @@
+{
+  "entities": {
+    "users": {
+      "title": "User Profiles",
+      "description": "Stores user account information",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID"
+        },
+        "username": {
+          "type": "string",
+          "description": "User chosen username"
+        },
+        "email": {
+          "type": "string",
+          "description": "User email address"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Account creation timestamp"
+        }
+      },
+      "required": ["uid", "email"]
+    }
+  }
+}
