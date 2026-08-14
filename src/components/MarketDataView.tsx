@@ -23,17 +23,6 @@ interface Sector {
   marketCap: string;
 }
 
-interface StockItem {
-  symbol: string;
-  name: string;
-  price: string;
-  change: string;
-  changeValue: string;
-  isUp: boolean;
-  volume: string;
-  sector: string;
-}
-
 const SECTORS: Sector[] = [
   { name: 'NIFTY REALTY', value: '1,045.20', change: '+2.85%', isUp: true, marketCap: '₹2.8L Cr' },
   { name: 'NIFTY METAL', value: '9,120.40', change: '+2.15%', isUp: true, marketCap: '₹8.4L Cr' },
@@ -45,35 +34,154 @@ const SECTORS: Sector[] = [
   { name: 'NIFTY IT', value: '38,150.80', change: '-0.42%', isUp: false, marketCap: '₹25.6L Cr' },
 ];
 
-const TOP_GAINERS: StockItem[] = [
-  { symbol: 'TATAMOTORS', name: 'Tata Motors Ltd', price: '₹1,045.00', change: '+4.85%', changeValue: '+₹48.35', isUp: true, volume: '14.2M', sector: 'Auto' },
-  { symbol: 'ADANIPORTS', name: 'Adani Ports & SEZ', price: '₹1,480.20', change: '+3.92%', changeValue: '+₹55.80', isUp: true, volume: '8.6M', sector: 'Infrastructure' },
-  { symbol: 'HINDALCO', name: 'Hindalco Industries', price: '₹685.50', change: '+3.45%', changeValue: '+₹22.85', isUp: true, volume: '11.1M', sector: 'Metals' },
-  { symbol: 'RELIANCE', name: 'Reliance Industries', price: '₹2,980.50', change: '+2.65%', changeValue: '+₹76.90', isUp: true, volume: '9.8M', sector: 'Energy' },
-  { symbol: 'ICICIBANK', name: 'ICICI Bank Ltd', price: '₹1,240.10', change: '+2.18%', changeValue: '+₹26.45', isUp: true, volume: '12.4M', sector: 'Banking' },
+interface StockItem {
+  symbol: string;
+  name: string;
+  price: string;
+  change: string;
+  changeValue: string;
+  isUp: boolean;
+  volume: string;
+  sector: string;
+}
+
+type MarketUniverse = 'nifty50' | 'nifty100' | 'nifty500' | 'bse30' | 'allbse';
+
+const UNIVERSE_OPTIONS: { id: MarketUniverse; label: string; badge: string }[] = [
+  { id: 'nifty50', label: 'NIFTY 50', badge: 'Large Cap' },
+  { id: 'nifty100', label: 'NIFTY 100', badge: 'Top 100' },
+  { id: 'nifty500', label: 'NIFTY 500', badge: 'Broad Market' },
+  { id: 'bse30', label: 'BSE 30 (Sensex)', badge: 'Sensex' },
+  { id: 'allbse', label: 'ALL BSE', badge: 'BSE All' },
 ];
 
-const TOP_LOSERS: StockItem[] = [
-  { symbol: 'WIPRO', name: 'Wipro Limited', price: '₹485.20', change: '-2.85%', changeValue: '-₹14.20', isUp: false, volume: '6.5M', sector: 'IT' },
-  { symbol: 'TECHM', name: 'Tech Mahindra Ltd', price: '₹1,320.00', change: '-2.15%', changeValue: '-₹29.00', isUp: false, volume: '4.2M', sector: 'IT' },
-  { symbol: 'INFY', name: 'Infosys Limited', price: '₹1,785.00', change: '-1.65%', changeValue: '-₹29.90', isUp: false, volume: '8.1M', sector: 'IT' },
-  { symbol: 'DIVISLAB', name: 'Divis Laboratories', price: '₹4,520.40', change: '-1.22%', changeValue: '-₹55.80', isUp: false, volume: '1.8M', sector: 'Pharma' },
-  { symbol: 'HEROMOTOCO', name: 'Hero MotoCorp Ltd', price: '₹5,140.00', change: '-0.95%', changeValue: '-₹49.20', isUp: false, volume: '2.1M', sector: 'Auto' },
-];
-
-const HIGH_LOW_STOCKS: StockItem[] = [
-  { symbol: 'BHARTIARTL', name: 'Bharti Airtel Ltd', price: '₹1,495.00', change: '+2.90%', changeValue: '+₹42.10', isUp: true, volume: '10.5M', sector: 'Telecom' },
-  { symbol: 'SUNPHARMA', name: 'Sun Pharma Ltd', price: '₹1,720.00', change: '+1.95%', changeValue: '+₹32.90', isUp: true, volume: '5.2M', sector: 'Pharma' },
-  { symbol: 'TRENT', name: 'Trent Limited', price: '₹6,890.00', change: '+3.80%', changeValue: '+₹252.00', isUp: true, volume: '3.4M', sector: 'Retail' },
-  { symbol: 'COALINDIA', name: 'Coal India Ltd', price: '₹512.40', change: '+2.45%', changeValue: '+₹12.25', isUp: true, volume: '18.9M', sector: 'Mining' },
-];
+const UNIVERSE_DATA: Record<MarketUniverse, { gainers: StockItem[]; losers: StockItem[]; breakouts: StockItem[] }> = {
+  nifty50: {
+    gainers: [
+      { symbol: 'TATAMOTORS', name: 'Tata Motors Ltd', price: '₹1,045.00', change: '+4.85%', changeValue: '+₹48.35', isUp: true, volume: '14.2M', sector: 'Auto' },
+      { symbol: 'ADANIPORTS', name: 'Adani Ports & SEZ', price: '₹1,480.20', change: '+3.92%', changeValue: '+₹55.80', isUp: true, volume: '8.6M', sector: 'Infrastructure' },
+      { symbol: 'HINDALCO', name: 'Hindalco Industries', price: '₹685.50', change: '+3.45%', changeValue: '+₹22.85', isUp: true, volume: '11.1M', sector: 'Metals' },
+      { symbol: 'RELIANCE', name: 'Reliance Industries', price: '₹2,980.50', change: '+2.65%', changeValue: '+₹76.90', isUp: true, volume: '9.8M', sector: 'Energy' },
+      { symbol: 'ICICIBANK', name: 'ICICI Bank Ltd', price: '₹1,240.10', change: '+2.18%', changeValue: '+₹26.45', isUp: true, volume: '12.4M', sector: 'Banking' },
+      { symbol: 'ONGC', name: 'Oil & Natural Gas Corp', price: '₹325.40', change: '+2.05%', changeValue: '+₹6.55', isUp: true, volume: '15.8M', sector: 'Energy' },
+    ],
+    losers: [
+      { symbol: 'WIPRO', name: 'Wipro Limited', price: '₹485.20', change: '-2.85%', changeValue: '-₹14.20', isUp: false, volume: '6.5M', sector: 'IT' },
+      { symbol: 'TECHM', name: 'Tech Mahindra Ltd', price: '₹1,320.00', change: '-2.15%', changeValue: '-₹29.00', isUp: false, volume: '4.2M', sector: 'IT' },
+      { symbol: 'INFY', name: 'Infosys Limited', price: '₹1,785.00', change: '-1.65%', changeValue: '-₹29.90', isUp: false, volume: '8.1M', sector: 'IT' },
+      { symbol: 'DIVISLAB', name: 'Divis Laboratories', price: '₹4,520.40', change: '-1.22%', changeValue: '-₹55.80', isUp: false, volume: '1.8M', sector: 'Pharma' },
+      { symbol: 'HEROMOTOCO', name: 'Hero MotoCorp Ltd', price: '₹5,140.00', change: '-0.95%', changeValue: '-₹49.20', isUp: false, volume: '2.1M', sector: 'Auto' },
+    ],
+    breakouts: [
+      { symbol: 'BHARTIARTL', name: 'Bharti Airtel Ltd', price: '₹1,495.00', change: '+2.90%', changeValue: '+₹42.10', isUp: true, volume: '10.5M', sector: 'Telecom' },
+      { symbol: 'SUNPHARMA', name: 'Sun Pharma Ltd', price: '₹1,720.00', change: '+1.95%', changeValue: '+₹32.90', isUp: true, volume: '5.2M', sector: 'Pharma' },
+      { symbol: 'TRENT', name: 'Trent Limited', price: '₹6,890.00', change: '+3.80%', changeValue: '+₹252.00', isUp: true, volume: '3.4M', sector: 'Retail' },
+      { symbol: 'COALINDIA', name: 'Coal India Ltd', price: '₹512.40', change: '+2.45%', changeValue: '+₹12.25', isUp: true, volume: '18.9M', sector: 'Mining' },
+      { symbol: 'ITC', name: 'ITC Limited', price: '₹502.80', change: '+1.75%', changeValue: '+₹8.65', isUp: true, volume: '14.1M', sector: 'FMCG' },
+    ],
+  },
+  nifty100: {
+    gainers: [
+      { symbol: 'ZOMATO', name: 'Zomato Limited', price: '₹262.50', change: '+6.80%', changeValue: '+₹16.70', isUp: true, volume: '38.4M', sector: 'Internet / Consumer' },
+      { symbol: 'TRENT', name: 'Trent Limited', price: '₹6,890.00', change: '+5.40%', changeValue: '+₹352.80', isUp: true, volume: '4.8M', sector: 'Retail' },
+      { symbol: 'DIXON', name: 'Dixon Technologies', price: '₹12,450.00', change: '+4.95%', changeValue: '+₹587.00', isUp: true, volume: '2.1M', sector: 'Electronics' },
+      { symbol: 'VEDL', name: 'Vedanta Limited', price: '₹448.20', change: '+4.35%', changeValue: '+₹18.70', isUp: true, volume: '22.6M', sector: 'Metals & Mining' },
+      { symbol: 'GAIL', name: 'GAIL (India) Ltd', price: '₹238.90', change: '+3.85%', changeValue: '+₹8.85', isUp: true, volume: '16.4M', sector: 'Gas Utilities' },
+      { symbol: 'TORNTPHARM', name: 'Torrent Pharmaceuticals', price: '₹3,410.00', change: '+3.60%', changeValue: '+₹118.50', isUp: true, volume: '1.9M', sector: 'Pharma' },
+    ],
+    losers: [
+      { symbol: 'POLYCAB', name: 'Polycab India Ltd', price: '₹6,180.00', change: '-3.45%', changeValue: '-₹220.80', isUp: false, volume: '1.4M', sector: 'Cables & Wire' },
+      { symbol: 'BERGEPAINT', name: 'Berger Paints India', price: '₹532.00', change: '-2.80%', changeValue: '-₹15.30', isUp: false, volume: '3.2M', sector: 'Paints' },
+      { symbol: 'SRF', name: 'SRF Limited', price: '₹2,380.00', change: '-2.40%', changeValue: '-₹58.60', isUp: false, volume: '1.1M', sector: 'Chemicals' },
+      { symbol: 'HAVELLS', name: 'Havells India Ltd', price: '₹1,820.00', change: '-1.95%', changeValue: '-₹36.20', isUp: false, volume: '2.4M', sector: 'Electricals' },
+      { symbol: 'INDHOTEL', name: 'Indian Hotels Co.', price: '₹688.50', change: '-1.65%', changeValue: '-₹11.50', isUp: false, volume: '3.9M', sector: 'Hospitality' },
+    ],
+    breakouts: [
+      { symbol: 'BEL', name: 'Bharat Electronics', price: '₹318.40', change: '+3.90%', changeValue: '+₹11.95', isUp: true, volume: '24.2M', sector: 'Defense' },
+      { symbol: 'HAL', name: 'Hindustan Aeronautics', price: '₹4,780.00', change: '+3.45%', changeValue: '+₹159.60', isUp: true, volume: '3.8M', sector: 'Aerospace & Defense' },
+      { symbol: 'PERSISTENT', name: 'Persistent Systems', price: '₹5,140.00', change: '+2.80%', changeValue: '+₹139.80', isUp: true, volume: '1.7M', sector: 'IT Services' },
+      { symbol: 'CUMMINSIND', name: 'Cummins India Ltd', price: '₹3,840.00', change: '+2.65%', changeValue: '+₹99.00', isUp: true, volume: '1.5M', sector: 'Capital Goods' },
+    ],
+  },
+  nifty500: {
+    gainers: [
+      { symbol: 'MAZDOCK', name: 'Mazagon Dock Shipbuilders', price: '₹4,890.00', change: '+9.45%', changeValue: '+₹422.30', isUp: true, volume: '6.8M', sector: 'Shipbuilding' },
+      { symbol: 'SUZLON', name: 'Suzlon Energy Ltd', price: '₹78.40', change: '+7.85%', changeValue: '+₹5.70', isUp: true, volume: '62.4M', sector: 'Renewable Energy' },
+      { symbol: 'IREDA', name: 'Indian Renewable Energy', price: '₹242.00', change: '+7.20%', changeValue: '+₹16.25', isUp: true, volume: '34.9M', sector: 'Green Finance' },
+      { symbol: 'COCHINSHIP', name: 'Cochin Shipyard Ltd', price: '₹2,140.00', change: '+6.90%', changeValue: '+₹138.10', isUp: true, volume: '5.2M', sector: 'Shipbuilding' },
+      { symbol: 'KAYNES', name: 'Kaynes Technology India', price: '₹4,680.00', change: '+6.15%', changeValue: '+₹271.20', isUp: true, volume: '1.6M', sector: 'EMS' },
+      { symbol: 'MOTHERSON', name: 'Samvardhana Motherson', price: '₹198.40', change: '+5.75%', changeValue: '+₹10.80', isUp: true, volume: '28.1M', sector: 'Auto Components' },
+    ],
+    losers: [
+      { symbol: 'PAYTM', name: 'One97 Communications', price: '₹620.00', change: '-4.65%', changeValue: '-₹30.25', isUp: false, volume: '7.8M', sector: 'Fintech' },
+      { symbol: 'DELHIVERY', name: 'Delhivery Limited', price: '₹378.50', change: '-3.90%', changeValue: '-₹15.35', isUp: false, volume: '4.1M', sector: 'Logistics' },
+      { symbol: 'IDEA', name: 'Vodafone Idea Ltd', price: '₹14.20', change: '-3.40%', changeValue: '-₹0.50', isUp: false, volume: '185.0M', sector: 'Telecom' },
+      { symbol: 'TEJASNET', name: 'Tejas Networks Ltd', price: '₹1,240.00', change: '-3.10%', changeValue: '-₹39.70', isUp: false, volume: '2.3M', sector: 'Telecom Tech' },
+      { symbol: 'NETWORK18', name: 'Network18 Media', price: '₹84.20', change: '-2.75%', changeValue: '-₹2.38', isUp: false, volume: '5.6M', sector: 'Media' },
+    ],
+    breakouts: [
+      { symbol: 'CDSL', name: 'Central Depository Services', price: '₹1,580.00', change: '+5.80%', changeValue: '+₹86.60', isUp: true, volume: '12.4M', sector: 'Capital Markets' },
+      { symbol: 'BEML', name: 'BEML Limited', price: '₹4,320.00', change: '+5.10%', changeValue: '+₹209.60', isUp: true, volume: '2.8M', sector: 'Railways & Defense' },
+      { symbol: 'RAILTEL', name: 'RailTel Corp of India', price: '₹518.00', change: '+4.85%', changeValue: '+₹23.95', isUp: true, volume: '9.5M', sector: 'Rail Infrastructure' },
+      { symbol: 'HUDCO', name: 'Housing & Urban Dev Corp', price: '₹312.00', change: '+4.40%', changeValue: '+₹13.15', isUp: true, volume: '18.7M', sector: 'PSU Finance' },
+      { symbol: 'NBCC', name: 'NBCC (India) Limited', price: '₹188.50', change: '+4.10%', changeValue: '+₹7.40', isUp: true, volume: '26.4M', sector: 'Construction' },
+    ],
+  },
+  bse30: {
+    gainers: [
+      { symbol: 'MARUTI', name: 'Maruti Suzuki India', price: '₹12,850.00', change: '+3.75%', changeValue: '+₹465.00', isUp: true, volume: '1.2M', sector: 'Auto' },
+      { symbol: 'TATASTEEL', name: 'Tata Steel Limited', price: '₹168.40', change: '+3.25%', changeValue: '+₹5.30', isUp: true, volume: '32.1M', sector: 'Metals' },
+      { symbol: 'SBIN', name: 'State Bank of India', price: '₹848.20', change: '+2.90%', changeValue: '+₹23.90', isUp: true, volume: '19.5M', sector: 'Banking (PSU)' },
+      { symbol: 'AXISBANK', name: 'Axis Bank Ltd', price: '₹1,210.00', change: '+2.45%', changeValue: '+₹28.90', isUp: true, volume: '8.4M', sector: 'Banking' },
+      { symbol: 'M&M', name: 'Mahindra & Mahindra', price: '₹2,960.00', change: '+2.30%', changeValue: '+₹66.60', isUp: true, volume: '4.6M', sector: 'Auto' },
+    ],
+    losers: [
+      { symbol: 'ASIANPAINT', name: 'Asian Paints Ltd', price: '₹2,840.00', change: '-2.40%', changeValue: '-₹69.80', isUp: false, volume: '2.1M', sector: 'Paints' },
+      { symbol: 'HCLTECH', name: 'HCL Technologies', price: '₹1,640.00', change: '-1.85%', changeValue: '-₹30.90', isUp: false, volume: '3.4M', sector: 'IT Services' },
+      { symbol: 'KOTAKBANK', name: 'Kotak Mahindra Bank', price: '₹1,760.00', change: '-1.40%', changeValue: '-₹25.00', isUp: false, volume: '4.2M', sector: 'Banking' },
+      { symbol: 'TITAN', name: 'Titan Company Ltd', price: '₹3,480.00', change: '-1.15%', changeValue: '-₹40.50', isUp: false, volume: '1.8M', sector: 'Consumer Goods' },
+      { symbol: 'NESTLEIND', name: 'Nestle India Ltd', price: '₹2,490.00', change: '-0.85%', changeValue: '-₹21.35', isUp: false, volume: '0.9M', sector: 'FMCG' },
+    ],
+    breakouts: [
+      { symbol: 'LT', name: 'Larsen & Toubro', price: '₹3,790.00', change: '+2.95%', changeValue: '+₹108.60', isUp: true, volume: '3.7M', sector: 'Capital Goods' },
+      { symbol: 'NTPC', name: 'NTPC Limited', price: '₹418.50', change: '+2.60%', changeValue: '+₹10.60', isUp: true, volume: '14.8M', sector: 'Power' },
+      { symbol: 'POWERGRID', name: 'Power Grid Corp', price: '₹342.00', change: '+2.25%', changeValue: '+₹7.50', isUp: true, volume: '11.6M', sector: 'Power Transmission' },
+      { symbol: 'ULTRACEMCO', name: 'UltraTech Cement', price: '₹11,420.00', change: '+2.10%', changeValue: '+₹235.00', isUp: true, volume: '0.8M', sector: 'Cement' },
+    ],
+  },
+  allbse: {
+    gainers: [
+      { symbol: 'PATELENG', name: 'Patel Engineering Ltd', price: '₹68.50', change: '+14.20%', changeValue: '+₹8.52', isUp: true, volume: '48.2M', sector: 'Civil Infrastructure' },
+      { symbol: 'JINDALSAW', name: 'Jindal Saw Ltd', price: '₹648.00', change: '+11.80%', changeValue: '+₹68.40', isUp: true, volume: '14.1M', sector: 'Pipes & Steel' },
+      { symbol: 'RCF', name: 'Rashtriya Chemicals & Fert', price: '₹218.40', change: '+10.45%', changeValue: '+₹20.65', isUp: true, volume: '22.8M', sector: 'Fertilizers' },
+      { symbol: 'FACT', name: 'Fertilizers & Chemicals Travancore', price: '₹892.00', change: '+9.80%', changeValue: '+₹79.60', isUp: true, volume: '8.4M', sector: 'Agri-Chemicals' },
+      { symbol: 'UGARSUGAR', name: 'Ugar Sugar Works', price: '₹98.20', change: '+8.90%', changeValue: '+₹8.02', isUp: true, volume: '11.5M', sector: 'Sugar / Bio-Fuel' },
+      { symbol: 'NFL', name: 'National Fertilizers Ltd', price: '₹138.60', change: '+8.45%', changeValue: '+₹10.80', isUp: true, volume: '19.4M', sector: 'Fertilizers' },
+    ],
+    losers: [
+      { symbol: 'GTLINFRA', name: 'GTL Infrastructure', price: '₹2.45', change: '-4.90%', changeValue: '-₹0.13', isUp: false, volume: '84.0M', sector: 'Telecom Infra' },
+      { symbol: 'JPASSOCIAT', name: 'Jaiprakash Associates', price: '₹8.10', change: '-4.70%', changeValue: '-₹0.40', isUp: false, volume: '16.5M', sector: 'Real Estate' },
+      { symbol: 'UNITECH', name: 'Unitech Limited', price: '₹11.20', change: '-4.30%', changeValue: '-₹0.50', isUp: false, volume: '9.2M', sector: 'Realty' },
+      { symbol: 'RCOM', name: 'Reliance Communications', price: '₹1.95', change: '-3.95%', changeValue: '-₹0.08', isUp: false, volume: '12.8M', sector: 'Telecom' },
+      { symbol: 'SUNDARAM', name: 'Sundaram Multi Pap', price: '₹4.80', change: '-3.60%', changeValue: '-₹0.18', isUp: false, volume: '6.4M', sector: 'Paper' },
+    ],
+    breakouts: [
+      { symbol: 'APARINDS', name: 'Apar Industries Ltd', price: '₹9,450.00', change: '+7.40%', changeValue: '+₹651.00', isUp: true, volume: '1.2M', sector: 'Cables & Conductors' },
+      { symbol: 'CENTURYPLY', name: 'Century Plyboards', price: '₹842.00', change: '+6.80%', changeValue: '+₹53.60', isUp: true, volume: '3.9M', sector: 'Building Materials' },
+      { symbol: 'GNFC', name: 'Gujarat Narmada Valley Fert', price: '₹748.00', change: '+5.90%', changeValue: '+₹41.65', isUp: true, volume: '6.8M', sector: 'Chemicals' },
+      { symbol: 'JKPAPER', name: 'JK Paper Limited', price: '₹532.00', change: '+5.45%', changeValue: '+₹27.50', isUp: true, volume: '4.6M', sector: 'Paper & Forest' },
+    ],
+  },
+};
 
 export const MarketDataView: React.FC = () => {
+  const [selectedUniverse, setSelectedUniverse] = useState<MarketUniverse>('nifty50');
   const [activeSubTab, setActiveSubTab] = useState<'gainers' | 'losers' | '52whigh'>('gainers');
 
+  const currentUniverseData = UNIVERSE_DATA[selectedUniverse];
   const activeStockList = 
-    activeSubTab === 'gainers' ? TOP_GAINERS :
-    activeSubTab === 'losers' ? TOP_LOSERS : HIGH_LOW_STOCKS;
+    activeSubTab === 'gainers' ? currentUniverseData.gainers :
+    activeSubTab === 'losers' ? currentUniverseData.losers : currentUniverseData.breakouts;
 
   return (
     <div id="market-data-view" className="w-full space-y-5">
@@ -151,44 +259,79 @@ export const MarketDataView: React.FC = () => {
       {/* Stock Movers: Gainers / Losers / 52W Highs */}
       <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 backdrop-blur-md shadow-xl space-y-4">
         
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
-          <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
-            <Flame className="w-4 h-4 text-amber-400" />
-            <span>Market Movers & Activity</span>
-          </h3>
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-800">
+          <div className="flex items-center gap-2 flex-wrap">
+            <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+              <Flame className="w-4 h-4 text-amber-400" />
+              <span>Market Movers & Activity</span>
+            </h3>
+            <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-400 border border-sky-500/20">
+              {UNIVERSE_OPTIONS.find(u => u.id === selectedUniverse)?.label}
+            </span>
+          </div>
 
-          {/* Tab Filter */}
-          <div className="flex items-center gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800 overflow-x-auto no-scrollbar">
-            <button
-              onClick={() => setActiveSubTab('gainers')}
-              className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
-                activeSubTab === 'gainers' 
-                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow' 
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              Top Gainers
-            </button>
-            <button
-              onClick={() => setActiveSubTab('losers')}
-              className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
-                activeSubTab === 'losers' 
-                  ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40 shadow' 
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              Top Losers
-            </button>
-            <button
-              onClick={() => setActiveSubTab('52whigh')}
-              className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
-                activeSubTab === '52whigh' 
-                  ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40 shadow' 
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              52W High Breakouts
-            </button>
+          {/* Controls: Universe Dropdown Selector + Gainers/Losers Sub-tabs */}
+          <div className="flex items-center gap-2.5 flex-wrap sm:flex-nowrap">
+            {/* Universe Selection Dropdown (placed just before Top Gainers) */}
+            <div className="relative flex items-center">
+              <label htmlFor="market-universe-select" className="sr-only">Select Market Universe</label>
+              <div className="relative">
+                <select
+                  id="market-universe-select"
+                  value={selectedUniverse}
+                  onChange={(e) => setSelectedUniverse(e.target.value as MarketUniverse)}
+                  className="appearance-none bg-slate-950 hover:bg-slate-900 border border-sky-500/40 hover:border-sky-400 text-sky-300 font-semibold text-xs rounded-xl py-1.5 pl-3 pr-8 shadow-sm transition-colors cursor-pointer focus:outline-none focus:ring-1 focus:ring-sky-400"
+                >
+                  {UNIVERSE_OPTIONS.map((opt) => (
+                    <option key={opt.id} value={opt.id} className="bg-slate-900 text-slate-100 py-1">
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-sky-400">
+                  <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20">
+                    <path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            {/* Tab Filter: Gainers / Losers / 52W High */}
+            <div className="flex items-center gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800 overflow-x-auto no-scrollbar">
+              <button
+                id="tab-top-gainers"
+                onClick={() => setActiveSubTab('gainers')}
+                className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                  activeSubTab === 'gainers' 
+                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow' 
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                Top Gainers
+              </button>
+              <button
+                id="tab-top-losers"
+                onClick={() => setActiveSubTab('losers')}
+                className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                  activeSubTab === 'losers' 
+                    ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40 shadow' 
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                Top Losers
+              </button>
+              <button
+                id="tab-52w-high"
+                onClick={() => setActiveSubTab('52whigh')}
+                className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                  activeSubTab === '52whigh' 
+                    ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40 shadow' 
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                52W High Breakouts
+              </button>
+            </div>
           </div>
         </div>
 
