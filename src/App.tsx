@@ -9,8 +9,18 @@ import { MainMenuItem, UserMenuItem } from './types';
 import { TrendingUp, ShieldAlert, Sparkles } from 'lucide-react';
 
 export default function App() {
-  const [activeMainTab, setActiveMainTab] = useState<MainMenuItem>('Home');
-  const [activeUserTab, setActiveUserTab] = useState<UserMenuItem>('Watchlist');
+  const [activeMainTab, setActiveMainTab] = useState<MainMenuItem | null>('Market Data');
+  const [activeUserTab, setActiveUserTab] = useState<UserMenuItem | null>(null);
+
+  const handleSelectMainTab = (tab: MainMenuItem) => {
+    setActiveMainTab(tab);
+    setActiveUserTab(null);
+  };
+
+  const handleSelectUserTab = (tab: UserMenuItem) => {
+    setActiveUserTab(tab);
+    setActiveMainTab(null);
+  };
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 font-sans antialiased selection:bg-blue-500 selection:text-white relative overflow-x-hidden">
@@ -19,10 +29,10 @@ export default function App() {
       <div className="absolute top-40 right-10 w-[400px] h-[300px] bg-indigo-600/10 blur-[100px] pointer-events-none rounded-full" />
 
       {/* Main Container */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-6 relative z-10">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-2 pb-6 relative z-10">
         
         {/* Top Header Flex Row */}
-        <div className="flex flex-col md:flex-row items-center md:items-start justify-between gap-4 mb-1 relative">
+        <div className="flex flex-col md:flex-row items-center md:items-start justify-between gap-3 sm:gap-4 mb-1 relative">
           
           {/* Top Left Corner: Digital Clock + Date + Day + Weather Forecast Widget */}
           <div className="w-full md:w-auto flex justify-center md:justify-start shrink-0">
@@ -48,9 +58,9 @@ export default function App() {
         {/* Navigation Menus Section */}
         <NavigationMenus 
           activeMainTab={activeMainTab}
-          onSelectMainTab={setActiveMainTab}
+          onSelectMainTab={handleSelectMainTab}
           activeUserTab={activeUserTab}
-          onSelectUserTab={setActiveUserTab}
+          onSelectUserTab={handleSelectUserTab}
         />
 
         {/* Content Preview for the Selected View */}

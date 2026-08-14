@@ -25,25 +25,25 @@ export const HeaderTitle: React.FC = () => {
     {
       id: 'metallic-italic',
       name: '1. Metallic Italic (Default)',
-      className: 'text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight bg-gradient-to-b from-white via-slate-200 to-slate-400 bg-clip-text text-transparent italic leading-none',
+      className: 'text-3xl sm:text-5xl md:text-6xl font-semibold tracking-tight bg-gradient-to-b from-white via-slate-200 to-slate-400 bg-clip-text text-transparent italic leading-tight sm:leading-none',
       customStyle: { fontFamily: "'Plus Jakarta Sans', sans-serif" }
     },
     {
       id: 'cyber-glow',
       name: '2. Cyber Sky Glow',
-      className: 'text-4xl sm:text-5xl md:text-6xl font-semibold tracking-wider bg-gradient-to-r from-sky-300 via-blue-400 to-indigo-400 bg-clip-text text-transparent drop-shadow-[0_0_20px_rgba(56,189,248,0.3)] leading-none',
+      className: 'text-3xl sm:text-5xl md:text-6xl font-semibold tracking-wider bg-gradient-to-r from-sky-300 via-blue-400 to-indigo-400 bg-clip-text text-transparent drop-shadow-[0_0_20px_rgba(56,189,248,0.3)] leading-tight sm:leading-none',
       customStyle: { fontFamily: "'Syne', sans-serif" }
     },
     {
       id: 'wallst-serif',
       name: '3. Wall St. Editorial Serif',
-      className: 'text-4xl sm:text-5xl md:text-6xl font-semibold italic tracking-normal bg-gradient-to-r from-amber-100 via-slate-100 to-amber-300 bg-clip-text text-transparent leading-none',
+      className: 'text-3xl sm:text-5xl md:text-6xl font-semibold italic tracking-normal bg-gradient-to-r from-amber-100 via-slate-100 to-amber-300 bg-clip-text text-transparent leading-tight sm:leading-none',
       customStyle: { fontFamily: "'Playfair Display', serif" }
     },
     {
       id: 'terminal-code',
       name: '4. Tech Terminal Code',
-      className: 'text-3xl sm:text-4xl md:text-5xl font-medium tracking-tight text-sky-400 leading-none',
+      className: 'text-2xl sm:text-4xl md:text-5xl font-medium tracking-tight text-sky-400 leading-tight sm:leading-none',
       customStyle: { fontFamily: "'JetBrains Mono', monospace" },
       renderText: () => (
         <span>
@@ -56,13 +56,13 @@ export const HeaderTitle: React.FC = () => {
     {
       id: 'futurist-grotesk',
       name: '5. Futurist Space Grotesk',
-      className: 'text-3xl sm:text-4xl md:text-5xl font-medium uppercase tracking-[0.2em] bg-gradient-to-b from-white via-slate-200 to-sky-400 bg-clip-text text-transparent leading-none',
+      className: 'text-2xl sm:text-4xl md:text-5xl font-medium uppercase tracking-[0.15em] sm:tracking-[0.2em] bg-gradient-to-b from-white via-slate-200 to-sky-400 bg-clip-text text-transparent leading-tight sm:leading-none',
       customStyle: { fontFamily: "'Space Grotesk', sans-serif" }
     },
     {
       id: 'dual-tone',
       name: '6. Minimal Dual-Tone',
-      className: 'text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight leading-none',
+      className: 'text-3xl sm:text-5xl md:text-6xl font-semibold tracking-tight leading-tight sm:leading-none',
       customStyle: { fontFamily: "'Plus Jakarta Sans', sans-serif" },
       renderText: () => (
         <span>
@@ -88,7 +88,7 @@ export const HeaderTitle: React.FC = () => {
       </h1>
 
       {/* Tagline */}
-      <p id="main-tagline" className="mt-1 text-xs sm:text-sm text-slate-400 max-w-md mx-auto font-medium leading-snug">
+      <p id="main-tagline" className="mt-1 text-xs sm:text-sm text-slate-400 max-w-md mx-auto font-medium leading-snug px-1">
         Welcome to datawatch, a one stop destination for all the financial data, information and analytics
       </p>
 
@@ -107,7 +107,7 @@ export const HeaderTitle: React.FC = () => {
 
         {/* Style Selector Dropdown */}
         {showPicker && (
-          <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-72 bg-slate-900/95 border border-slate-700 rounded-xl p-2 shadow-2xl z-50 backdrop-blur-lg animate-fadeIn text-left">
+          <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-72 max-w-[calc(100vw-2rem)] bg-slate-900/95 border border-slate-700 rounded-xl p-2 shadow-2xl z-50 backdrop-blur-lg animate-fadeIn text-left">
             <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-2 py-1 border-b border-slate-800 mb-1 flex items-center justify-between">
               <span>Select Brand Font & Style</span>
               <span className="text-sky-400">6 Options</span>

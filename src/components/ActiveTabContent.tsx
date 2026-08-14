@@ -6,24 +6,28 @@ import {
 import { 
   BarChart3,
   ArrowUpRight,
-  ArrowDownRight,
-  Eye,
-  Star,
-  Briefcase,
-  BookOpen,
-  FileText
+  ArrowDownRight
 } from 'lucide-react';
+import { MarketDataView } from './MarketDataView';
+import { StockBuzzView } from './StockBuzzView';
+import { SentimentView } from './SentimentView';
+import { TopPicksView } from './TopPicksView';
+import { WatchlistView } from './WatchlistView';
+import { FavouritesView } from './FavouritesView';
 import { BrokerPortfolioView } from './BrokerPortfolioView';
+import { TradebookView } from './TradebookView';
+import { NotesView } from './NotesView';
 
 interface ActiveTabContentProps {
-  activeMainTab: MainMenuItem;
-  activeUserTab: UserMenuItem;
+  activeMainTab: MainMenuItem | null;
+  activeUserTab: UserMenuItem | null;
 }
 
 export const ActiveTabContent: React.FC<ActiveTabContentProps> = ({
   activeMainTab,
   activeUserTab,
 }) => {
+  // Render User Workspace Tabs
   if (activeUserTab === 'Portfolio') {
     return (
       <div className="w-full mt-2 text-slate-100">
@@ -32,6 +36,72 @@ export const ActiveTabContent: React.FC<ActiveTabContentProps> = ({
     );
   }
 
+  if (activeUserTab === 'Watchlist') {
+    return (
+      <div className="w-full mt-2 text-slate-100">
+        <WatchlistView />
+      </div>
+    );
+  }
+
+  if (activeUserTab === 'Favourites') {
+    return (
+      <div className="w-full mt-2 text-slate-100">
+        <FavouritesView />
+      </div>
+    );
+  }
+
+  if (activeUserTab === 'Tradebook') {
+    return (
+      <div className="w-full mt-2 text-slate-100">
+        <TradebookView />
+      </div>
+    );
+  }
+
+  if (activeUserTab === 'Notes') {
+    return (
+      <div className="w-full mt-2 text-slate-100">
+        <NotesView />
+      </div>
+    );
+  }
+
+  // Render Main Navigation Tabs
+  if (activeMainTab === 'Market Data') {
+    return (
+      <div className="w-full mt-2 text-slate-100">
+        <MarketDataView />
+      </div>
+    );
+  }
+
+  if (activeMainTab === 'Stock Buzz') {
+    return (
+      <div className="w-full mt-2 text-slate-100">
+        <StockBuzzView />
+      </div>
+    );
+  }
+
+  if (activeMainTab === 'Sentiment') {
+    return (
+      <div className="w-full mt-2 text-slate-100">
+        <SentimentView />
+      </div>
+    );
+  }
+
+  if (activeMainTab === 'Top Picks') {
+    return (
+      <div className="w-full mt-2 text-slate-100">
+        <TopPicksView />
+      </div>
+    );
+  }
+
+  // Home / Default View (Global Market Indices Dashboard)
   return (
     <div className="w-full mt-2 text-slate-100">
       {/* Market Overview Card */}
@@ -40,12 +110,12 @@ export const ActiveTabContent: React.FC<ActiveTabContentProps> = ({
           <div>
             <h3 className="text-lg font-semibold text-white flex items-center gap-2">
               <BarChart3 className="w-5 h-5 text-sky-400" />
-              <span>{activeUserTab ? `${activeUserTab} Workspace` : `${activeMainTab} Overview`}</span>
+              <span>Global Market & Commodity Overview</span>
             </h3>
           </div>
           <div className="text-xs text-slate-500 font-mono flex items-center gap-1.5 bg-slate-800/60 px-3 py-1 rounded-full border border-slate-700/50">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            Real-time Feed
+            Live Global Feed
           </div>
         </div>
 

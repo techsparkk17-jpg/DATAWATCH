@@ -76,7 +76,7 @@ export const DigitalClockWeather: React.FC = () => {
   };
 
   return (
-    <div className="relative z-30 w-full max-w-[240px]">
+    <div className="relative z-30 w-full max-w-xs sm:max-w-sm md:max-w-[240px]">
       <div className="bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-xl p-2.5 text-slate-100 shadow-xl hover:border-slate-700 transition-all">
         {/* Time and Date Bar */}
         <div className="flex items-center justify-between border-b border-slate-800 pb-2 mb-2">
