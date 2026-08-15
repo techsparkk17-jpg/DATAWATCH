@@ -1,17 +1,3 @@
-import axios from 'axios';import { authenticator } from 'otplib';import WebSocket from 'ws';import crypto from 'crypto';
-// Pull variables safely from Render environment configuration memoryconst userId = process.env.SHOONYA_USER_ID;const password = process.env.SHOONYA_PASSWORD;const apiSecret = process.env.SHOONYA_API_SECRET;const vendorCode = process.env.SHOONYA_VENDOR_CODE;const totpKey = process.env.SHOONYA_TOTP_KEY;
-// Global variable to hold live portfolio tickslet livePortfolioData: Record<string, any> = {};
-async function startShoonyaSync() {    try {        if (!totpKey || !password || !userId || !apiSecret || !vendorCode) {            console.log("Shoonya environment variables missing. Skipping broker sync.");            return;        }
-        // Generate the 6-digit TOTP token automatically        const twoFACode = authenticator.generate(totpKey);
-        // Generate Shoonya password hash: SHA256(password + API_Secret)        const passwordHash = crypto.createHash('sha256').update(password + apiSecret).digest('hex');
-        const loginPayload = {            apkversion: "js_1.0.0",            uid: userId,            pwd: passwordHash,            factor2: twoFACode,            vc: vendorCode,            appkey: apiSecret,            imei: "mac_address_placeholder"        };
-        console.log("Authenticating with Shoonya trading engine...");        const response = await axios.post('https://shoonya.com', {            jData: JSON.stringify(loginPayload)        });
-        if (response.data.stat === 'Ok') {            const sessionToken = response.data.susertoken;            console.log("Shoonya connected successfully! Opening real-time stream...");            initWebSocketStream(userId, sessionToken);        } else {            console.error("Shoonya Login Failed:", response.data.emsg);        }    } catch (error) {        console.error("Shoonya authentication failed:", error);    }}
-function initWebSocketStream(uid: string, token: string) {    const ws = new WebSocket('wss://://shoonya.com');
-    ws.on('open', () => {        const handshake = { t: "c", uid: uid, actid: uid, susertoken: token, source: "API" };        ws.send(JSON.stringify(handshake));    });
-    ws.on('message', (data) => {        const message = JSON.parse(data.toString());                // Handle handshake confirmation and subscribe to your instrument list        if (message.t === 'ck' && message.stat === 'Ok') {            console.log("WebSocket handshake validated.");            // Example subscription: Replace with your required asset tokens (Format: Exchange|Token)            ws.send(JSON.stringify({ t: "t", k: "NSE|3045#BSE|500209" }));        }
-        // Capture live price ticks        if (message.t === 'tf') {            livePortfolioData[message.tk] = {                token: message.tk,                lastPrice: message.lp,                volume: message.v            };        }    });}
-// Fire Shoonya background initialization sync on server launchstartShoonyaSync();
 import express from "express";
 import path from "path";
 import { createServer as createViteServer } from "vite";
@@ -400,9 +386,3 @@ async function startServer() {
 }
 
 startServer();
-
-                               / Add an endpoint for your React dashboard app to fetch live ticks
-// You can use a standard fetch loop or an interval in your frontend components to read this
-app.get('/api/live-portfolio', (req, res) => {
-    res.json(livePortfolioData);
-});
