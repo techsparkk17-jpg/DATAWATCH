@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   TrendingUp, 
   TrendingDown, 
@@ -11,9 +11,11 @@ import {
   Coins, 
   ArrowUpRight, 
   ArrowDownRight,
-  Filter
+  Filter,
+  RefreshCw
 } from 'lucide-react';
 import { GoogleFinanceWidget } from './GoogleFinanceWidget';
+import { SecureWebView } from './SecureWebView';
 
 interface Sector {
   name: string;
@@ -23,15 +25,15 @@ interface Sector {
   marketCap: string;
 }
 
-const SECTORS: Sector[] = [
-  { name: 'NIFTY REALTY', value: '1,045.20', change: '+2.85%', isUp: true, marketCap: '₹2.8L Cr' },
-  { name: 'NIFTY METAL', value: '9,120.40', change: '+2.15%', isUp: true, marketCap: '₹8.4L Cr' },
-  { name: 'NIFTY AUTO', value: '22,450.80', change: '+1.82%', isUp: true, marketCap: '₹14.2L Cr' },
-  { name: 'NIFTY ENERGY', value: '39,810.00', change: '+1.45%', isUp: true, marketCap: '₹28.5L Cr' },
-  { name: 'NIFTY BANK', value: '51,240.30', change: '+1.12%', isUp: true, marketCap: '₹38.1L Cr' },
-  { name: 'NIFTY PHARMA', value: '21,350.60', change: '+0.65%', isUp: true, marketCap: '₹11.8L Cr' },
-  { name: 'NIFTY FMCG', value: '56,120.10', change: '+0.32%', isUp: true, marketCap: '₹12.9L Cr' },
-  { name: 'NIFTY IT', value: '38,150.80', change: '-0.42%', isUp: false, marketCap: '₹25.6L Cr' },
+const DEFAULT_SECTORS: Sector[] = [
+  { name: 'NIFTY BANK', value: '51,440.30', change: '+0.94%', isUp: true, marketCap: '₹38.5L Cr' },
+  { name: 'NIFTY IT', value: '38,650.80', change: '+0.45%', isUp: true, marketCap: '₹26.1L Cr' },
+  { name: 'NIFTY AUTO', value: '22,890.20', change: '+1.42%', isUp: true, marketCap: '₹14.8L Cr' },
+  { name: 'NIFTY METAL', value: '9,340.40', change: '+2.15%', isUp: true, marketCap: '₹8.7L Cr' },
+  { name: 'NIFTY ENERGY', value: '40,120.00', change: '+1.25%', isUp: true, marketCap: '₹29.2L Cr' },
+  { name: 'NIFTY PHARMA', value: '21,650.60', change: '+0.65%', isUp: true, marketCap: '₹12.1L Cr' },
+  { name: 'NIFTY FMCG', value: '56,420.10', change: '+0.32%', isUp: true, marketCap: '₹13.2L Cr' },
+  { name: 'NIFTY REALTY', value: '1,085.20', change: '+2.85%', isUp: true, marketCap: '₹2.9L Cr' },
 ];
 
 interface StockItem {
@@ -177,8 +179,74 @@ const UNIVERSE_DATA: Record<MarketUniverse, { gainers: StockItem[]; losers: Stoc
 export const MarketDataView: React.FC = () => {
   const [selectedUniverse, setSelectedUniverse] = useState<MarketUniverse>('nifty50');
   const [activeSubTab, setActiveSubTab] = useState<'gainers' | 'losers' | '52whigh'>('gainers');
+  const [dataSource, setDataSource] = useState<'live_exchange' | 'moneycontrol'>('live_exchange');
+  const [sectors, setSectors] = useState<Sector[]>(DEFAULT_SECTORS);
+  const [universeData, setUniverseData] = useState(UNIVERSE_DATA);
+  const [marketBreadth, setMarketBreadth] = useState({ advances: 1482, declines: 840, unchanged: 78, advPct: 62, decPct: 35 });
+  const [isLiveSyncing, setIsLiveSyncing] = useState<boolean>(false);
+  const [lastSyncTime, setLastSyncTime] = useState<string>('');
+  const [sourceLabel, setSourceLabel] = useState<string>('Live Exchange (Yahoo & Google Finance)');
+  const [liveTvUrl, setLiveTvUrl] = useState<string>('https://www.cnbctv18.com/live-tv/');
+  const [showLiveTv, setShowLiveTv] = useState<boolean>(true);
 
-  const currentUniverseData = UNIVERSE_DATA[selectedUniverse];
+  const fetchLiveMarketData = async () => {
+    setIsLiveSyncing(true);
+    try {
+      const res = await fetch(`/api/finance/market-movers?universe=${selectedUniverse}&source=${dataSource}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data.success) {
+          if (data.gainers && data.losers) {
+            setUniverseData(prev => ({
+              ...prev,
+              [selectedUniverse]: {
+                gainers: data.gainers,
+                losers: data.losers,
+                breakouts: data.breakouts || prev[selectedUniverse].breakouts,
+              }
+            }));
+          }
+
+          if (data.sectors && data.sectors.length > 0) {
+            setSectors(data.sectors);
+          }
+
+          if (data.advances !== undefined && data.declines !== undefined) {
+            const tot = data.advances + data.declines + (data.unchanged || 0);
+            const advPct = tot > 0 ? Math.round((data.advances / tot) * 100) : 60;
+            const decPct = tot > 0 ? Math.round((data.declines / tot) * 100) : 35;
+            setMarketBreadth({
+              advances: data.advances,
+              declines: data.declines,
+              unchanged: data.unchanged || 0,
+              advPct,
+              decPct
+            });
+          }
+
+          if (data.timestamp) {
+            setLastSyncTime(data.timestamp);
+          }
+          if (data.source) {
+            setSourceLabel(data.source);
+          }
+        }
+      }
+    } catch (err) {
+      console.warn('Live market movers fetch failed:', err);
+    } finally {
+      setIsLiveSyncing(false);
+    }
+  };
+
+  // Poll live quotes for active universe stocks
+  useEffect(() => {
+    fetchLiveMarketData();
+    const timer = setInterval(fetchLiveMarketData, 25000);
+    return () => clearInterval(timer);
+  }, [selectedUniverse, dataSource]);
+
+  const currentUniverseData = universeData[selectedUniverse] || UNIVERSE_DATA[selectedUniverse];
   const activeStockList = 
     activeSubTab === 'gainers' ? currentUniverseData.gainers :
     activeSubTab === 'losers' ? currentUniverseData.losers : currentUniverseData.breakouts;
@@ -193,30 +261,139 @@ export const MarketDataView: React.FC = () => {
             <span className="p-2 rounded-xl bg-sky-500/10 text-sky-400 border border-sky-500/20">
               <TrendingUp className="w-5 h-5" />
             </span>
-            <h2 className="text-lg font-bold text-white">Live Market Data & Sector Pulse</h2>
+            <h2 className="text-lg font-bold text-white flex items-center gap-2 flex-wrap">
+              <span>Live Market Data & Sector Pulse</span>
+              <span className="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-mono flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                Live Feed Active
+              </span>
+            </h2>
           </div>
-          <p className="text-xs text-slate-400 mt-1">
-            Real-time market breadth, sector heatmaps, top gainers, losers, and 52-week breakout metrics.
-          </p>
+          <div className="flex items-center gap-3 mt-1.5 text-xs text-slate-400 flex-wrap">
+            <span>Real-time market breadth, sector heatmaps, dynamic top gainers, losers, and breakouts.</span>
+            {lastSyncTime && (
+              <span className="text-slate-400 font-mono text-[11px] bg-slate-800/80 px-2 py-0.5 rounded-md border border-slate-700/50">
+                Last Synced: <span className="text-sky-300 font-semibold">{lastSyncTime}</span>
+              </span>
+            )}
+          </div>
         </div>
 
-        {/* Market Breadth Summary */}
-        <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-2.5 sm:p-3 text-xs flex items-center justify-between sm:justify-start gap-2 sm:gap-4 shrink-0">
-          <div>
-            <div className="text-[10px] text-slate-400 uppercase font-semibold">Advances</div>
-            <div className="text-xs sm:text-sm font-bold font-mono text-emerald-400">1,482 (62%)</div>
+        {/* Market Breadth Summary & Source Selector */}
+        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+          {/* Data Source Selector */}
+          <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-1.5 flex items-center gap-1 text-[11px]">
+            <span className="text-slate-400 text-[10px] uppercase font-semibold px-1.5">Feed:</span>
+            <button
+              onClick={() => setDataSource('live_exchange')}
+              className={`px-2 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
+                dataSource === 'live_exchange'
+                  ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              Yahoo / Google
+            </button>
+            <button
+              onClick={() => setDataSource('moneycontrol')}
+              className={`px-2 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
+                dataSource === 'moneycontrol'
+                  ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              Moneycontrol / NSE
+            </button>
           </div>
-          <div className="w-px h-7 sm:h-8 bg-slate-800" />
-          <div>
-            <div className="text-[10px] text-slate-400 uppercase font-semibold">Declines</div>
-            <div className="text-xs sm:text-sm font-bold font-mono text-rose-400">840 (35%)</div>
-          </div>
-          <div className="w-px h-7 sm:h-8 bg-slate-800" />
-          <div>
-            <div className="text-[10px] text-slate-400 uppercase font-semibold">Unchanged</div>
-            <div className="text-xs sm:text-sm font-bold font-mono text-slate-300">78 (3%)</div>
+
+          {/* Breadth Numbers */}
+          <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-2.5 sm:p-3 text-xs flex items-center justify-between sm:justify-start gap-2 sm:gap-4 shrink-0">
+            <div>
+              <div className="text-[10px] text-slate-400 uppercase font-semibold">Advances</div>
+              <div className="text-xs sm:text-sm font-bold font-mono text-emerald-400">
+                {marketBreadth.advances} ({marketBreadth.advPct}%)
+              </div>
+            </div>
+            <div className="w-px h-7 sm:h-8 bg-slate-800" />
+            <div>
+              <div className="text-[10px] text-slate-400 uppercase font-semibold">Declines</div>
+              <div className="text-xs sm:text-sm font-bold font-mono text-rose-400">
+                {marketBreadth.declines} ({marketBreadth.decPct}%)
+              </div>
+            </div>
+            <div className="w-px h-7 sm:h-8 bg-slate-800" />
+            <div>
+              <div className="text-[10px] text-slate-400 uppercase font-semibold">Unchanged</div>
+              <div className="text-xs sm:text-sm font-bold font-mono text-slate-300">
+                {marketBreadth.unchanged}
+              </div>
+            </div>
           </div>
         </div>
+      </div>
+
+      {/* CNBC TV18 Live TV Embed Section */}
+      <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 backdrop-blur-md shadow-xl space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-800">
+          <div className="flex items-center gap-2">
+            <span className="p-1.5 rounded-lg bg-red-500/10 text-red-400 border border-red-500/20">
+              <span className="w-2 h-2 rounded-full bg-red-500 animate-ping inline-block mr-1" />
+              <Globe className="w-4 h-4 inline" />
+            </span>
+            <div>
+              <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                <span>CNBC TV18 Live Stream</span>
+                <span className="text-[10px] bg-red-500/20 text-red-400 font-mono font-bold px-2 py-0.5 rounded border border-red-500/30">
+                  LIVE TV
+                </span>
+              </h3>
+              <p className="text-[11px] text-slate-400">Watch live financial market coverage & news directly from CNBC TV18</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap">
+            {/* Presets */}
+            <button
+              onClick={() => setLiveTvUrl('https://www.cnbctv18.com/live-tv/')}
+              className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+                liveTvUrl.includes('cnbctv18.com')
+                  ? 'bg-sky-500/20 text-sky-300 border-sky-500/40'
+                  : 'bg-slate-800/80 text-slate-400 border-slate-700 hover:text-slate-200'
+              }`}
+            >
+              CNBC TV18
+            </button>
+            <button
+              onClick={() => setLiveTvUrl('https://www.moneycontrol.com/tv/')}
+              className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+                liveTvUrl.includes('moneycontrol.com')
+                  ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                  : 'bg-slate-800/80 text-slate-400 border-slate-700 hover:text-slate-200'
+              }`}
+            >
+              Moneycontrol TV
+            </button>
+
+            {/* Toggle Visibility */}
+            <button
+              onClick={() => setShowLiveTv(prev => !prev)}
+              className="px-3 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-lg text-xs font-medium border border-slate-700 transition-colors cursor-pointer"
+            >
+              {showLiveTv ? 'Collapse TV' : 'Expand TV'}
+            </button>
+          </div>
+        </div>
+
+        {/* Embedded Secure WebView */}
+        {showLiveTv && (
+          <SecureWebView
+            url={liveTvUrl}
+            title="CNBC TV18 Live Stream"
+            height="500px"
+            showToolbar={true}
+            sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-autoplay allow-presentation"
+          />
+        )}
       </div>
 
       {/* Sector Performance Grid */}
@@ -224,13 +401,13 @@ export const MarketDataView: React.FC = () => {
         <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
           <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
             <Layers className="w-4 h-4 text-sky-400" />
-            <span>Sectoral Heatmap & Indices</span>
+            <span>Sectoral Heatmap & Indices (Live Rates)</span>
           </h3>
           <span className="text-[11px] text-slate-400 font-mono">NSE & BSE Sectoral Indices</span>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          {SECTORS.map((sector) => (
+          {sectors.map((sector) => (
             <div
               key={sector.name}
               className={`p-3 rounded-xl border transition-all flex flex-col justify-between ${
@@ -263,11 +440,20 @@ export const MarketDataView: React.FC = () => {
           <div className="flex items-center gap-2 flex-wrap">
             <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
               <Flame className="w-4 h-4 text-amber-400" />
-              <span>Market Movers & Activity</span>
+              <span>Real-Time Market Movers</span>
             </h3>
             <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-400 border border-sky-500/20">
               {UNIVERSE_OPTIONS.find(u => u.id === selectedUniverse)?.label}
             </span>
+            <button
+              onClick={fetchLiveMarketData}
+              disabled={isLiveSyncing}
+              className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-all cursor-pointer flex items-center gap-1 text-xs"
+              title="Refresh Live Data"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 text-sky-400 ${isLiveSyncing ? 'animate-spin' : ''}`} />
+              <span className="hidden sm:inline text-[10px]">Refresh</span>
+            </button>
           </div>
 
           {/* Controls: Universe Dropdown Selector + Gainers/Losers Sub-tabs */}
@@ -389,3 +575,4 @@ export const MarketDataView: React.FC = () => {
     </div>
   );
 };
+
