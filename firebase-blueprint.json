@@ -19,6 +19,18 @@
         "createdAt": {
           "type": "string",
           "description": "Account creation timestamp"
+        },
+        "defaultBrokerId": {
+          "type": "string",
+          "description": "Selected default broker ID"
+        },
+        "defaultBrokerName": {
+          "type": "string",
+          "description": "Selected default broker name"
+        },
+        "defaultBrokerUrl": {
+          "type": "string",
+          "description": "Selected default broker portal URL"
         }
       },
       "required": ["uid", "email"]

@@ -3,6 +3,9 @@ export interface UserProfile {
   email: string;
   username: string;
   createdAt?: string;
+  defaultBrokerId?: string;
+  defaultBrokerName?: string;
+  defaultBrokerUrl?: string;
 }
 
 export interface WeatherDayForecast {

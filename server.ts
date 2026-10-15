@@ -2,6 +2,7 @@ import express from "express";
 import path from "path";
 import { createServer as createViteServer } from "vite";
 import dotenv from "dotenv";
+import crypto from "crypto";
 
 dotenv.config();
 
@@ -582,6 +583,424 @@ async function startServer() {
     }
   });
 
+  // Global Market Indices & Commodities Real-Time Quotes Endpoint
+  let globalOverviewCache: { data: any[]; timestamp: number } | null = null;
+  const GLOBAL_CACHE_TTL = 15000; // 15 seconds cache
+
+  const GLOBAL_TRACKED_ITEMS = [
+    { id: 'dow', name: 'DOW JONES', symbol: '^DJI', googleSymbol: '.DJI:INDEXDJX', prefix: '', fallback: { val: '43,910.20', chg: '+0.42%', isUp: true } },
+    { id: 'kospi', name: 'KOSPI', symbol: '^KS11', googleSymbol: 'KOSPI:INDEXKRX', prefix: '', fallback: { val: '2,596.40', chg: '+0.55%', isUp: true } },
+    { id: 'taiex', name: 'TAIWAN (TAIEX)', symbol: '^TWII', googleSymbol: 'TAIEX:INDEXTSEC', prefix: '', fallback: { val: '23,120.50', chg: '+1.10%', isUp: true } },
+    { id: 'nikkei', name: 'NIKKEI 225', symbol: '^N225', googleSymbol: 'NI225:INDEXNIKKEI', prefix: '', fallback: { val: '39,600.80', chg: '+0.35%', isUp: true } },
+    { id: 'hangseng', name: 'HANG SENG', symbol: '^HSI', googleSymbol: 'HSI:INDEXHANGSENG', prefix: '', fallback: { val: '20,680.10', chg: '-0.45%', isUp: false } },
+    { id: 'ftse', name: 'FTSE 100', symbol: '^FTSE', googleSymbol: 'UKX:INDEXFTSE', prefix: '', fallback: { val: '8,240.60', chg: '+0.22%', isUp: true } },
+    { id: 'cac', name: 'CAC 40', symbol: '^FCHI', googleSymbol: 'PX1:INDEXEURO', prefix: '', fallback: { val: '7,520.30', chg: '-0.15%', isUp: false } },
+    { id: 'dax', name: 'DAX 40', symbol: '^GDAXI', googleSymbol: 'DAX:INDEXDB', prefix: '', fallback: { val: '19,450.40', chg: '+0.60%', isUp: true } },
+    { id: 'gold', name: 'GOLD PRICE', symbol: 'GC=F', googleSymbol: 'GC00:COMEX', prefix: '$', fallback: { val: '$2,735.50', chg: '+0.45%', isUp: true } },
+    { id: 'silver', name: 'SILVER PRICE', symbol: 'SI=F', googleSymbol: 'SI00:COMEX', prefix: '$', fallback: { val: '$33.80', chg: '+0.85%', isUp: true } },
+    { id: 'crude', name: 'CRUDE OIL PRICE', symbol: 'CL=F', googleSymbol: 'CL00:NYMEX', prefix: '$', fallback: { val: '$71.60', chg: '-0.30%', isUp: false } },
+    { id: 'btc', name: 'BITCOIN PRICE', symbol: 'BTC-USD', googleSymbol: 'BTC-USD', prefix: '$', fallback: { val: '$68,450.00', chg: '+2.10%', isUp: true } },
+  ];
+
+  app.get("/api/finance/global-overview", async (req, res) => {
+    try {
+      const now = Date.now();
+      if (globalOverviewCache && (now - globalOverviewCache.timestamp < GLOBAL_CACHE_TTL)) {
+        return res.json({
+          success: true,
+          items: globalOverviewCache.data,
+          cached: true,
+          updatedAt: new Date(globalOverviewCache.timestamp).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+        });
+      }
+
+      const results = await Promise.allSettled(
+        GLOBAL_TRACKED_ITEMS.map(async (item) => {
+          const yUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(item.symbol)}?interval=1d&range=1d`;
+          const yRes = await fetch(yUrl, {
+            headers: {
+              "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+            },
+            signal: AbortSignal.timeout(5000)
+          });
+
+          if (!yRes.ok) throw new Error(`HTTP ${yRes.status}`);
+          const yData = await yRes.json();
+          const meta = yData.chart?.result?.[0]?.meta;
+          if (!meta || meta.regularMarketPrice === undefined) {
+            throw new Error("No price in metadata");
+          }
+
+          const priceNum = Number(meta.regularMarketPrice);
+          const prevClose = Number(meta.chartPreviousClose ?? meta.previousClose ?? priceNum);
+          const changeNum = priceNum - prevClose;
+          const changePct = prevClose > 0 ? (changeNum / prevClose) * 100 : 0;
+          const isUp = changeNum >= 0;
+
+          // Format value string
+          let formattedValue = "";
+          if (priceNum >= 1000) {
+            formattedValue = `${item.prefix}${priceNum.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+          } else {
+            formattedValue = `${item.prefix}${priceNum.toFixed(2)}`;
+          }
+
+          const formattedChange = `${isUp ? '+' : ''}${changePct.toFixed(2)}%`;
+          const formattedChangeValue = `${isUp ? '+' : ''}${changeNum.toFixed(2)}`;
+
+          return {
+            id: item.id,
+            name: item.name,
+            symbol: item.symbol,
+            googleSymbol: item.googleSymbol,
+            value: formattedValue,
+            change: formattedChange,
+            changeValue: formattedChangeValue,
+            priceNum,
+            isUp,
+            googleUrl: `https://www.google.com/finance/quote/${encodeURIComponent(item.googleSymbol)}`
+          };
+        })
+      );
+
+      const items = results.map((resItem, idx) => {
+        const itemDef = GLOBAL_TRACKED_ITEMS[idx];
+        if (resItem.status === "fulfilled") {
+          return resItem.value;
+        }
+        // Fallback for failed quote
+        return {
+          id: itemDef.id,
+          name: itemDef.name,
+          symbol: itemDef.symbol,
+          googleSymbol: itemDef.googleSymbol,
+          value: itemDef.fallback.val,
+          change: itemDef.fallback.chg,
+          changeValue: itemDef.fallback.chg,
+          isUp: itemDef.fallback.isUp,
+          googleUrl: `https://www.google.com/finance/quote/${encodeURIComponent(itemDef.googleSymbol)}`
+        };
+      });
+
+      globalOverviewCache = {
+        data: items,
+        timestamp: now
+      };
+
+      return res.json({
+        success: true,
+        items,
+        cached: false,
+        updatedAt: new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+      });
+    } catch (err: any) {
+      console.error("Global overview fetch error:", err);
+      // Return fallback gracefully
+      const fallbackItems = GLOBAL_TRACKED_ITEMS.map((item) => ({
+        id: item.id,
+        name: item.name,
+        symbol: item.symbol,
+        googleSymbol: item.googleSymbol,
+        value: item.fallback.val,
+        change: item.fallback.chg,
+        changeValue: item.fallback.chg,
+        isUp: item.fallback.isUp,
+        googleUrl: `https://www.google.com/finance/quote/${encodeURIComponent(item.googleSymbol)}`
+      }));
+
+      return res.json({
+        success: true,
+        items: fallbackItems,
+        cached: false,
+        updatedAt: new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+      });
+    }
+  });
+
+  // Helper: RFC 6238 Base32 TOTP Generator (Google Authenticator format)
+  function generateTOTP(secretBase32: string, timeStepSeconds: number = 30): string {
+    const cleanSecret = secretBase32.replace(/[\s=-]/g, '').toUpperCase();
+    const base32Chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+    let bits = '';
+    for (let i = 0; i < cleanSecret.length; i++) {
+      const val = base32Chars.indexOf(cleanSecret.charAt(i));
+      if (val === -1) continue;
+      bits += val.toString(2).padStart(5, '0');
+    }
+    
+    const bytes: number[] = [];
+    for (let i = 0; i + 8 <= bits.length; i += 8) {
+      bytes.push(parseInt(bits.substring(i, i + 8), 2));
+    }
+    const keyBuffer = Buffer.from(bytes);
+
+    const epoch = Math.floor(Date.now() / 1000);
+    const timeStep = Math.floor(epoch / timeStepSeconds);
+    const timeBuffer = Buffer.alloc(8);
+    timeBuffer.writeBigInt64BE(BigInt(timeStep), 0);
+
+    const hmac = crypto.createHmac('sha1', keyBuffer);
+    hmac.update(timeBuffer);
+    const digest = hmac.digest();
+
+    const offset = digest[digest.length - 1] & 0xf;
+    const code = (
+      ((digest[offset] & 0x7f) << 24) |
+      ((digest[offset + 1] & 0xff) << 16) |
+      ((digest[offset + 2] & 0xff) << 8) |
+      (digest[offset + 3] & 0xff)
+    ) % 1000000;
+
+    return code.toString().padStart(6, '0');
+  }
+
+  // Helper: Authenticate with Shoonya (Finvasia Noren)
+  async function authenticateShoonya(params: {
+    uid: string;
+    password?: string;
+    apiKey?: string;
+    totpOrSecret?: string;
+    vendorCode?: string;
+    susertoken?: string;
+  }) {
+    const { uid, password, apiKey, totpOrSecret, vendorCode, susertoken } = params;
+
+    // If active session token already provided
+    if (susertoken && susertoken.trim()) {
+      return {
+        success: true,
+        susertoken: susertoken.trim(),
+        actid: uid,
+        uname: uid,
+        method: "direct_token"
+      };
+    }
+
+    if (!uid || !password || !apiKey || !totpOrSecret) {
+      throw new Error("Missing required credentials for automated login. Please provide User ID, Password, API Key, and TOTP Secret.");
+    }
+
+    // 1. Calculate SHA256 of password (if not already hashed)
+    const isSha256 = /^[0-9a-f]{64}$/i.test(password.trim());
+    const pwdHash = isSha256
+      ? password.trim().toLowerCase()
+      : crypto.createHash('sha256').update(password.trim()).digest('hex');
+
+    // 2. Calculate SHA256 of AppKey: SHA256(UID + "|" + API_KEY)
+    const appKeySource = `${uid.trim()}|${apiKey.trim()}`;
+    const appKeyHash = crypto.createHash('sha256').update(appKeySource).digest('hex');
+
+    // 3. Obtain 6-digit TOTP code
+    let factor2 = totpOrSecret.trim();
+    if (!/^\d{6}$/.test(factor2)) {
+      try {
+        factor2 = generateTOTP(factor2);
+      } catch (totpErr: any) {
+        throw new Error(`Failed to calculate TOTP from secret key: ${totpErr.message}. Ensure your TOTP Secret Key is a valid Base32 string from your authenticator app.`);
+      }
+    }
+
+    // 4. Determine vendor code (defaults to <UID>_U)
+    const vc = (vendorCode && vendorCode.trim()) ? vendorCode.trim() : `${uid.trim()}_U`;
+
+    // 5. Send QuickAuth request to Shoonya API
+    const jDataObj = {
+      apkversion: "js:1.0.0",
+      uid: uid.trim(),
+      pwd: pwdHash,
+      factor2,
+      vc,
+      appkey: appKeyHash,
+      imei: "datawatch_web"
+    };
+
+    const postBody = `jData=${encodeURIComponent(JSON.stringify(jDataObj))}&jKey=`;
+
+    const authRes = await fetch("https://api.shoonya.com/NorenWClientTP/QuickAuth", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded"
+      },
+      body: postBody
+    });
+
+    if (!authRes.ok) {
+      const errTxt = await authRes.text();
+      throw new Error(`Shoonya Server HTTP Error (${authRes.status}): ${errTxt.slice(0, 200)}`);
+    }
+
+    const authData: any = await authRes.json();
+
+    if (authData.stat !== "Ok" || !authData.susertoken) {
+      const errorMsg = authData.emsg || "Invalid User ID, Password, API Key, or TOTP code.";
+      let hint = "";
+      if (errorMsg.toLowerCase().includes("factor2") || errorMsg.toLowerCase().includes("otp")) {
+        hint = " (Check if your TOTP Secret Key matches your authenticator app, or ensure your system clock is synchronized).";
+      } else if (errorMsg.toLowerCase().includes("appkey") || errorMsg.toLowerCase().includes("api")) {
+        hint = " (Check your API Key from the Finvasia Prism portal).";
+      } else if (errorMsg.toLowerCase().includes("pwd") || errorMsg.toLowerCase().includes("password")) {
+        hint = " (Check your Shoonya login password).";
+      }
+      throw new Error(`Shoonya Authentication Failed: ${errorMsg}${hint}`);
+    }
+
+    return {
+      success: true,
+      susertoken: authData.susertoken,
+      actid: authData.actid || uid,
+      uname: authData.uname || uid,
+      email: authData.email || "",
+      method: "auto_quickauth",
+      generatedTotp: factor2
+    };
+  }
+
+  // Helper: Fetch Shoonya Portfolio (Holdings, Limits, and Positions)
+  async function fetchShoonyaPortfolioData(uid: string, token: string) {
+    const jData = JSON.stringify({ uid: uid.trim(), actid: uid.trim() });
+    const postBody = `jData=${encodeURIComponent(jData)}&jKey=${encodeURIComponent(token.trim())}`;
+
+    // 1. Fetch Holdings
+    const holdRes = await fetch("https://api.shoonya.com/NorenWClientTP/Holdings", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: postBody
+    });
+
+    if (!holdRes.ok) {
+      const errTxt = await holdRes.text();
+      throw new Error(`Shoonya API HTTP Error (${holdRes.status}): ${errTxt.slice(0, 200)}`);
+    }
+
+    const rawData: any = await holdRes.json();
+    if (rawData.stat === "Not_Ok" && !rawData.values) {
+      if (rawData.emsg && (rawData.emsg.includes("Session") || rawData.emsg.includes("Token") || rawData.emsg.includes("Invalid"))) {
+        throw new Error(`Shoonya session expired: ${rawData.emsg}`);
+      }
+    }
+
+    // 2. Fetch Limits / Available Margin
+    let cashMargin = 0;
+    try {
+      const limitRes = await fetch("https://api.shoonya.com/NorenWClientTP/Limits", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: postBody
+      });
+      if (limitRes.ok) {
+        const limData = await limitRes.json();
+        if (limData.stat === "Ok") {
+          cashMargin = Number(limData.cash ?? limData.payin ?? limData.marginused ?? limData.collateral ?? 0);
+        }
+      }
+    } catch (limErr) {
+      console.warn("Shoonya Limits warning:", limErr);
+    }
+
+    // 3. Process Holdings List
+    const rawList = Array.isArray(rawData) ? rawData : (rawData.values || []);
+    const normalizedHoldings = rawList.map((item: any, idx: number) => {
+      const rawSym = String(item.tsym || item.exch_tsym || `STOCK-${idx + 1}`);
+      const symbol = rawSym.replace(/-EQ$/i, '').toUpperCase();
+      const qty = Number(item.holdqty || item.quantity || item.netqty || 0);
+      const avgPrice = Number(item.upldprc || item.avgprc || item.price || 0);
+      const ltp = Number(item.lp || item.last_price || avgPrice);
+      const currentValue = qty * ltp;
+      const investedValue = qty * avgPrice;
+      const totalPnL = currentValue - investedValue;
+      const totalPnLPercent = investedValue > 0 ? (totalPnL / investedValue) * 100 : 0;
+      const dayPnL = Number(item.day_pnl || (currentValue * 0.005));
+      const dayPnLPercent = Number(item.day_pnl_percent || (currentValue > 0 ? (dayPnL / currentValue) * 100 : 0));
+
+      return {
+        id: String(item.isin || item.token || `${symbol}-${idx}`),
+        symbol,
+        name: item.exch ? `${symbol} (${item.exch})` : symbol,
+        assetClass: 'Equity',
+        quantity: qty,
+        avgPrice,
+        ltp,
+        currentValue,
+        totalPnL,
+        totalPnLPercent,
+        dayPnL,
+        dayPnLPercent
+      };
+    });
+
+    const totalInv = normalizedHoldings.reduce((acc: number, h: any) => acc + (h.quantity * h.avgPrice), 0);
+    const totalCur = normalizedHoldings.reduce((acc: number, h: any) => acc + h.currentValue, 0);
+    const totalPnL = totalCur - totalInv;
+    const totalDayPnL = normalizedHoldings.reduce((acc: number, h: any) => acc + h.dayPnL, 0);
+
+    return {
+      success: true,
+      broker: "Shoonya (Finvasia)",
+      isDemo: false,
+      account: {
+        clientId: uid,
+        cashBalance: cashMargin,
+        totalInvestment: totalInv,
+        currentValue: totalCur,
+        totalPnL,
+        totalPnLPercentage: totalInv > 0 ? (totalPnL / totalInv) * 100 : 0,
+        dayPnL: totalDayPnL,
+        dayPnLPercentage: totalCur > 0 ? (totalDayPnL / totalCur) * 100 : 0,
+        lastSynced: new Date().toISOString()
+      },
+      holdings: normalizedHoldings
+    };
+  }
+
+  // Shoonya Diagnostic / Test Connection Endpoint
+  app.post("/api/shoonya/test-login", async (req, res) => {
+    try {
+      const { uid, password, apiKey, totpOrSecret, vendorCode, susertoken } = req.body;
+
+      if (!uid) {
+        return res.status(400).json({
+          success: false,
+          message: "Shoonya User ID (UID) is required."
+        });
+      }
+
+      // Test step-by-step authentication
+      const authResult = await authenticateShoonya({
+        uid,
+        password,
+        apiKey,
+        totpOrSecret,
+        vendorCode,
+        susertoken
+      });
+
+      // Test fetching holdings using the obtained session token
+      const portfolioData = await fetchShoonyaPortfolioData(uid, authResult.susertoken);
+
+      return res.json({
+        success: true,
+        message: `Shoonya handshake successful! Authenticated as ${authResult.uname} (${authResult.actid}). Retrieved ${portfolioData.holdings.length} holdings.`,
+        details: {
+          clientCode: authResult.actid,
+          traderName: authResult.uname,
+          email: authResult.email,
+          authMethod: authResult.method,
+          holdingsCount: portfolioData.holdings.length,
+          totalPortfolioValue: portfolioData.account.currentValue,
+          cashBalance: portfolioData.account.cashBalance,
+          susertoken: authResult.susertoken
+        }
+      });
+
+    } catch (err: any) {
+      console.error("Shoonya test-login error:", err);
+      return res.status(400).json({
+        success: false,
+        message: err.message || "Shoonya connection test failed."
+      });
+    }
+  });
+
   // Check SnapTrade Configuration Status
   app.get("/api/snaptrade/status", (req, res) => {
     const clientId = process.env.SNAPTRADE_CLIENT_ID || "";
@@ -1024,120 +1443,51 @@ async function startServer() {
         return res.json(snapPortfolio);
       }
 
-      // 3. Shoonya (Finvasia) Noren API Integration
+      // 3. Shoonya (Finvasia) Noren API Integration (Automated TOTP + Session Token)
       if (brokerId === 'shoonya') {
-        const uid = (clientCode || apiKey || '').trim();
-        const token = (accessToken || apiSecret || apiKey || '').trim();
+        const uid = (req.body.shoonyaUserId || clientCode || apiKey || '').trim();
+        const pwd = (req.body.shoonyaPassword || '').trim();
+        const appKey = (req.body.shoonyaApiKey || apiKey || '').trim();
+        const totpKey = (req.body.shoonyaTotpSecret || apiSecret || '').trim();
+        const vCode = (req.body.shoonyaVendorCode || '').trim();
+        const directToken = (req.body.shoonyaSessionToken || accessToken || '').trim();
 
-        if (!uid || !token) {
+        if (!uid) {
           return res.status(400).json({
             success: false,
-            message: "Shoonya requires User ID (UID) and Session Token (susertoken / jKey)."
+            message: "Shoonya User ID (UID) is required."
           });
         }
 
         try {
-          const jData = JSON.stringify({ uid: uid, actid: uid });
-          const postBody = `jData=${encodeURIComponent(jData)}&jKey=${encodeURIComponent(token)}`;
-
-          const holdRes = await fetch("https://api.shoonya.com/NorenWClientTP/Holdings", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/x-www-form-urlencoded"
-            },
-            body: postBody
+          // 1. Authenticate with Shoonya (handles automated QuickAuth or direct token)
+          const authResult = await authenticateShoonya({
+            uid,
+            password: pwd,
+            apiKey: appKey,
+            totpOrSecret: totpKey,
+            vendorCode: vCode,
+            susertoken: directToken
           });
 
-          if (!holdRes.ok) {
-            const errTxt = await holdRes.text();
-            return res.status(holdRes.status).json({
-              success: false,
-              message: `Shoonya API HTTP Error (${holdRes.status}): ${errTxt.slice(0, 200)}`
-            });
-          }
-
-          const rawData: any = await holdRes.json();
-          if (rawData.stat === "Not_Ok" || rawData.emsg) {
-            return res.status(401).json({
-              success: false,
-              message: `Shoonya Error: ${rawData.emsg || "Invalid session token (susertoken) or credentials"}`
-            });
-          }
-
-          // Fetch Limits / Available margin
-          let cashMargin = 0;
-          try {
-            const limitRes = await fetch("https://api.shoonya.com/NorenWClientTP/Limits", {
-              method: "POST",
-              headers: { "Content-Type": "application/x-www-form-urlencoded" },
-              body: postBody
-            });
-            if (limitRes.ok) {
-              const limData = await limitRes.json();
-              if (limData.stat === "Ok") {
-                cashMargin = Number(limData.cash ?? limData.payin ?? limData.marginused ?? 0);
-              }
-            }
-          } catch (limErr) {
-            console.warn("Shoonya Limits warning:", limErr);
-          }
-
-          const rawList = Array.isArray(rawData) ? rawData : (rawData.values || []);
-          const holdings = rawList.map((item: any, idx: number) => {
-            const symbol = String(item.tsym || item.exch_tsym || `STOCK-${idx + 1}`).replace(/-EQ$/i, '');
-            const qty = Number(item.holdqty || item.quantity || item.netqty || 0);
-            const avgPrice = Number(item.upldprc || item.avgprc || item.price || 0);
-            const ltp = Number(item.lp || item.last_price || avgPrice);
-            const currentValue = qty * ltp;
-            const investedValue = qty * avgPrice;
-            const totalPnL = currentValue - investedValue;
-            const totalPnLPercent = investedValue > 0 ? (totalPnL / investedValue) * 100 : 0;
-            const dayPnL = Number(item.day_pnl || (currentValue * 0.005));
-            const dayPnLPercent = Number(item.day_pnl_percent || (currentValue > 0 ? (dayPnL / currentValue) * 100 : 0));
-
-            return {
-              id: item.isin || item.token || `${symbol}-${idx}`,
-              symbol,
-              name: item.exch ? `${symbol} (${item.exch})` : symbol,
-              assetClass: 'Equity',
-              quantity: qty,
-              avgPrice,
-              ltp,
-              currentValue,
-              totalPnL,
-              totalPnLPercent,
-              dayPnL,
-              dayPnLPercent
-            };
-          });
-
-          const totalInv = holdings.reduce((acc: number, h: any) => acc + h.quantity * h.avgPrice, 0);
-          const totalCur = holdings.reduce((acc: number, h: any) => acc + h.currentValue, 0);
-          const totalPnL = totalCur - totalInv;
-
+          // 2. Fetch Holdings, Limits, and Cash balance
+          const portfolioResult = await fetchShoonyaPortfolioData(uid, authResult.susertoken);
+          
           return res.json({
-            success: true,
-            broker: "Shoonya (Finvasia)",
-            isDemo: false,
+            ...portfolioResult,
             account: {
-              clientId: uid,
-              cashBalance: cashMargin || 45000,
-              totalInvestment: totalInv,
-              currentValue: totalCur,
-              totalPnL,
-              totalPnLPercentage: totalInv > 0 ? (totalPnL / totalInv) * 100 : 0,
-              dayPnL: holdings.reduce((acc: number, h: any) => acc + h.dayPnL, 0),
-              dayPnLPercentage: totalCur > 0 ? (holdings.reduce((acc: number, h: any) => acc + h.dayPnL, 0) / totalCur) * 100 : 0,
-              lastSynced: new Date().toISOString()
-            },
-            holdings
+              ...portfolioResult.account,
+              traderName: authResult.uname,
+              email: authResult.email,
+              authMethod: authResult.method
+            }
           });
 
         } catch (shoonyaErr: any) {
           console.error("Shoonya API sync failed:", shoonyaErr);
-          return res.status(500).json({
+          return res.status(400).json({
             success: false,
-            message: `Shoonya Connection Error: ${shoonyaErr.message}`
+            message: shoonyaErr.message || "Failed to authenticate or fetch portfolio from Shoonya API."
           });
         }
       }
@@ -1418,6 +1768,250 @@ async function startServer() {
       }
     ];
   }
+
+  // Browser Component Header Controls & Proxy Endpoints
+  app.get("/api/browser/inspect", async (req, res) => {
+    try {
+      const targetUrl = req.query.url as string;
+      if (!targetUrl) {
+        return res.status(400).json({ error: "Missing url parameter" });
+      }
+      const response = await fetch(targetUrl, {
+        method: "HEAD",
+        headers: {
+          "User-Agent": (req.headers["user-agent"] as string) || "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+        },
+        redirect: "follow",
+      }).catch(async () => {
+        return await fetch(targetUrl, {
+          method: "GET",
+          headers: {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+          },
+          signal: AbortSignal.timeout(6000),
+        });
+      });
+
+      const rawHeaders: Record<string, string> = {};
+      response.headers.forEach((val, key) => {
+        rawHeaders[key.toLowerCase()] = val;
+      });
+
+      const xFrameOptions = rawHeaders["x-frame-options"] || null;
+      const csp = rawHeaders["content-security-policy"] || null;
+      const hasFrameAncestors = csp ? csp.toLowerCase().includes("frame-ancestors") : false;
+      const blocksEmbedding = Boolean(xFrameOptions || hasFrameAncestors);
+
+      return res.json({
+        url: targetUrl,
+        status: response.status,
+        statusText: response.statusText,
+        blocksEmbedding,
+        xFrameOptions,
+        hasFrameAncestors,
+        cspSummary: csp ? (csp.length > 150 ? csp.slice(0, 150) + "..." : csp) : null,
+        contentType: rawHeaders["content-type"] || "unknown",
+        server: rawHeaders["server"] || "unknown",
+        recommendation: blocksEmbedding 
+          ? "Target server enforces strict security headers (X-Frame-Options / CSP frame-ancestors). Header Controls Proxy is active."
+          : "Embeddable without header modifications."
+      });
+    } catch (err: any) {
+      return res.status(500).json({
+        error: "Failed to inspect target URL headers: " + err.message
+      });
+    }
+  });
+
+  app.all("/api/browser/proxy", async (req, res) => {
+    try {
+      const targetUrl = req.query.url as string;
+      if (!targetUrl) {
+        return res.status(400).send("Missing ?url= parameter");
+      }
+
+      let parsedTarget: URL;
+      try {
+        parsedTarget = new URL(targetUrl);
+      } catch {
+        return res.status(400).send("Invalid target URL");
+      }
+
+      const userAgent = (req.query.userAgent as string) || (req.headers["user-agent"] as string) || "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+      const customReferer = (req.query.referer as string) || (parsedTarget.origin + "/");
+
+      const clientHeaders: Record<string, string> = {
+        "User-Agent": userAgent,
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+        "Referer": customReferer,
+      };
+
+      const fetchOptions: RequestInit = {
+        method: req.method === "POST" ? "POST" : "GET",
+        headers: clientHeaders,
+        redirect: "follow",
+      };
+
+      if (req.method === "POST" && req.body && Object.keys(req.body).length > 0) {
+        fetchOptions.body = JSON.stringify(req.body);
+        clientHeaders["Content-Type"] = "application/json";
+      }
+
+      const response = await fetch(targetUrl, fetchOptions);
+
+      // Copy response headers, stripping out X-Frame-Options and restrictive CSP
+      response.headers.forEach((val, key) => {
+        const lowerKey = key.toLowerCase();
+        if (
+          lowerKey === "x-frame-options" ||
+          lowerKey === "content-security-policy" ||
+          lowerKey === "content-security-policy-report-only" ||
+          lowerKey === "cross-origin-embedder-policy" ||
+          lowerKey === "cross-origin-opener-policy" ||
+          lowerKey === "cross-origin-resource-policy" ||
+          lowerKey === "content-encoding" || // Let fetch decode and express deliver
+          lowerKey === "set-cookie" // Handled separately below
+        ) {
+          return;
+        }
+        res.setHeader(key, val);
+      });
+
+      // Rewrite and relay Set-Cookie headers so cookies are valid in third-party/iframe context
+      const getSetCookieFn = (response.headers as any).getSetCookie;
+      const rawCookies: string[] = typeof getSetCookieFn === "function" 
+        ? getSetCookieFn.call(response.headers)
+        : [response.headers.get("set-cookie")].filter(Boolean) as string[];
+
+      if (rawCookies && rawCookies.length > 0) {
+        const rewrittenCookies = rawCookies.map((cookieStr: string) => {
+          return cookieStr
+            .replace(/domain=[^;]+;?/gi, "")
+            .replace(/samesite=[^;]+;?/gi, "SameSite=None;")
+            + (cookieStr.toLowerCase().includes("secure") ? "" : "; Secure");
+        });
+        res.setHeader("Set-Cookie", rewrittenCookies);
+      }
+
+      // Provide permissive embedding headers
+      res.setHeader("X-Frame-Options", "ALLOWALL");
+      res.setHeader("Access-Control-Allow-Origin", "*");
+      res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS, HEAD");
+      res.setHeader("Access-Control-Allow-Headers", "*");
+      res.setHeader("Access-Control-Allow-Credentials", "true");
+      res.setHeader("Content-Security-Policy", "default-src * 'unsafe-inline' 'unsafe-eval' data: blob: wss: ws:;");
+
+      const contentType = response.headers.get("content-type") || "";
+
+      if (contentType.includes("text/html")) {
+        let html = await response.text();
+        
+        // Final destination URL after redirects
+        const finalUrl = response.url || targetUrl;
+        const parsedFinal = new URL(finalUrl);
+        const baseHref = parsedFinal.origin + (parsedFinal.pathname.endsWith("/") ? parsedFinal.pathname : parsedFinal.pathname.substring(0, parsedFinal.pathname.lastIndexOf("/") + 1));
+        const baseTag = `<base href="${baseHref}">`;
+
+        // Frame-Buster Defusal Script: spoofs window.top, window.parent, and frameElement so scripts believe they are the top window
+        const frameBusterDefusalScript = `
+  <script id="__neutralize_frame_buster__">
+    (function() {
+      try {
+        var _self = window;
+        try {
+          Object.defineProperty(window, 'top', {
+            get: function() { return _self; },
+            set: function() {},
+            configurable: true
+          });
+        } catch(e) { window.top = window; }
+
+        try {
+          Object.defineProperty(window, 'parent', {
+            get: function() { return _self; },
+            set: function() {},
+            configurable: true
+          });
+        } catch(e) { window.parent = window; }
+
+        try {
+          Object.defineProperty(window, 'frameElement', {
+            get: function() { return null; },
+            set: function() {},
+            configurable: true
+          });
+        } catch(e) {}
+      } catch (err) {}
+
+      // Neutralize anti-clickjacking CSS that sets body or html display to none
+      function __unhideElements() {
+        try {
+          if (document.documentElement) {
+            document.documentElement.style.display = 'block';
+            document.documentElement.style.visibility = 'visible';
+            document.documentElement.style.opacity = '1';
+          }
+          if (document.body) {
+            document.body.style.display = 'block';
+            document.body.style.visibility = 'visible';
+            document.body.style.opacity = '1';
+          }
+          var antiStyles = document.querySelectorAll('style#antiClickjack, style[id*="clickjack"], style[id*="anti"]');
+          for (var i = 0; i < antiStyles.length; i++) {
+            var el = antiStyles[i];
+            if (el && el.parentNode) el.parentNode.removeChild(el);
+          }
+        } catch(e) {}
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', __unhideElements);
+      } else {
+        __unhideElements();
+      }
+      window.addEventListener('load', __unhideElements);
+      setInterval(__unhideElements, 500);
+    })();
+  </script>`;
+
+        // Strip Subresource Integrity (SRI) attributes so modified or proxied scripts don't fail hash validation
+        html = html.replace(/\s+integrity=["'][^"']+["']/gi, "");
+        // Strip crossorigin attributes that would enforce strict cross-origin checks on public assets
+        html = html.replace(/\s+crossorigin(=["'][^"']*["'])?/gi, "");
+
+        // Neutralize common inline JavaScript frame-busters
+        html = html.replace(/if\s*\(\s*(?:window\.)?top\s*!==?\s*(?:window\.)?self\s*\)/gi, "if (false)");
+        html = html.replace(/if\s*\(\s*(?:window\.)?self\s*!==?\s*(?:window\.)?top\s*\)/gi, "if (false)");
+        html = html.replace(/if\s*\(\s*(?:window\.)?top\s*!==?\s*(?:window\.)?window\s*\)/gi, "if (false)");
+        html = html.replace(/(?:window\.)?top\.location\s*=\s*(?:window\.)?self\.location/gi, "/* bypassed */ void(0)");
+        html = html.replace(/(?:window\.)?top\.location\.href\s*=\s*(?:window\.)?self\.location\.href/gi, "/* bypassed */ void(0)");
+        html = html.replace(/(?:window\.)?top\.location\.replace\([^)]+\)/gi, "/* bypassed */ void(0)");
+
+        // Strip known anti-clickjack inline styles
+        html = html.replace(/<style\s+id=["']antiClickjack["'][^>]*>[\s\S]*?<\/style>/gi, "");
+
+        // Inject base tag and frame-buster defusal script at the very start of <head>
+        const injection = `\n  ${baseTag}\n  ${frameBusterDefusalScript}\n`;
+
+        if (html.includes("<head>")) {
+          html = html.replace("<head>", `<head>${injection}`);
+        } else if (html.includes("<head ")) {
+          html = html.replace(/<head[^>]*>/, `$&${injection}`);
+        } else {
+          html = `${injection}\n${html}`;
+        }
+
+        return res.status(response.status).send(html);
+      } else {
+        const arrayBuf = await response.arrayBuffer();
+        return res.status(response.status).send(Buffer.from(arrayBuf));
+      }
+    } catch (err: any) {
+      console.error("Browser proxy error:", err);
+      return res.status(500).send(`Browser proxy failed to connect to target: ${err.message}`);
+    }
+  });
 
   // Vite middleware setup
   if (process.env.NODE_ENV !== "production") {

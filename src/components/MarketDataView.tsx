@@ -254,39 +254,31 @@ export const MarketDataView: React.FC = () => {
   return (
     <div id="market-data-view" className="w-full space-y-5">
       
-      {/* Top Header Card */}
-      <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-5 backdrop-blur-md shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-sky-500/10 text-sky-400 border border-sky-500/20">
-              <TrendingUp className="w-5 h-5" />
+      {/* Top Header Card - Ultra-Compact Height */}
+      <div className="bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-1.5 backdrop-blur-md shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
+          <h2 className="text-xs sm:text-sm font-bold text-white leading-none">
+            Live Market Data & Sector Pulse
+          </h2>
+          <span className="text-[9px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-1.5 py-0.5 rounded-full font-mono flex items-center gap-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            Live Feed
+          </span>
+          {lastSyncTime && (
+            <span className="text-slate-400 font-mono text-[9px] bg-slate-800/80 px-1.5 py-0.5 rounded border border-slate-700/50">
+              Synced: <span className="text-sky-300 font-semibold">{lastSyncTime}</span>
             </span>
-            <h2 className="text-lg font-bold text-white flex items-center gap-2 flex-wrap">
-              <span>Live Market Data & Sector Pulse</span>
-              <span className="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-mono flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                Live Feed Active
-              </span>
-            </h2>
-          </div>
-          <div className="flex items-center gap-3 mt-1.5 text-xs text-slate-400 flex-wrap">
-            <span>Real-time market breadth, sector heatmaps, dynamic top gainers, losers, and breakouts.</span>
-            {lastSyncTime && (
-              <span className="text-slate-400 font-mono text-[11px] bg-slate-800/80 px-2 py-0.5 rounded-md border border-slate-700/50">
-                Last Synced: <span className="text-sky-300 font-semibold">{lastSyncTime}</span>
-              </span>
-            )}
-          </div>
+          )}
         </div>
 
         {/* Market Breadth Summary & Source Selector */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           {/* Data Source Selector */}
-          <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-1.5 flex items-center gap-1 text-[11px]">
-            <span className="text-slate-400 text-[10px] uppercase font-semibold px-1.5">Feed:</span>
+          <div className="bg-slate-950/80 border border-slate-800 rounded-lg p-1 flex items-center gap-0.5 text-[10px]">
+            <span className="text-slate-400 text-[9px] uppercase font-semibold px-1">Feed:</span>
             <button
               onClick={() => setDataSource('live_exchange')}
-              className={`px-2 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
+              className={`px-1.5 py-0.5 rounded font-semibold transition-all cursor-pointer ${
                 dataSource === 'live_exchange'
                   ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40'
                   : 'text-slate-400 hover:text-slate-200'
@@ -296,7 +288,7 @@ export const MarketDataView: React.FC = () => {
             </button>
             <button
               onClick={() => setDataSource('moneycontrol')}
-              className={`px-2 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
+              className={`px-1.5 py-0.5 rounded font-semibold transition-all cursor-pointer ${
                 dataSource === 'moneycontrol'
                   ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
                   : 'text-slate-400 hover:text-slate-200'
@@ -307,26 +299,26 @@ export const MarketDataView: React.FC = () => {
           </div>
 
           {/* Breadth Numbers */}
-          <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-2.5 sm:p-3 text-xs flex items-center justify-between sm:justify-start gap-2 sm:gap-4 shrink-0">
+          <div className="bg-slate-950/60 border border-slate-800 rounded-lg px-2.5 py-1 text-[11px] flex items-center gap-2.5 shrink-0">
             <div>
-              <div className="text-[10px] text-slate-400 uppercase font-semibold">Advances</div>
-              <div className="text-xs sm:text-sm font-bold font-mono text-emerald-400">
+              <span className="text-[9px] text-slate-400 uppercase font-semibold mr-1">Adv:</span>
+              <span className="font-bold font-mono text-emerald-400 text-xs">
                 {marketBreadth.advances} ({marketBreadth.advPct}%)
-              </div>
+              </span>
             </div>
-            <div className="w-px h-7 sm:h-8 bg-slate-800" />
+            <div className="w-px h-4 bg-slate-800" />
             <div>
-              <div className="text-[10px] text-slate-400 uppercase font-semibold">Declines</div>
-              <div className="text-xs sm:text-sm font-bold font-mono text-rose-400">
+              <span className="text-[9px] text-slate-400 uppercase font-semibold mr-1">Dec:</span>
+              <span className="font-bold font-mono text-rose-400 text-xs">
                 {marketBreadth.declines} ({marketBreadth.decPct}%)
-              </div>
+              </span>
             </div>
-            <div className="w-px h-7 sm:h-8 bg-slate-800" />
+            <div className="w-px h-4 bg-slate-800" />
             <div>
-              <div className="text-[10px] text-slate-400 uppercase font-semibold">Unchanged</div>
-              <div className="text-xs sm:text-sm font-bold font-mono text-slate-300">
+              <span className="text-[9px] text-slate-400 uppercase font-semibold mr-1">Unch:</span>
+              <span className="font-bold font-mono text-slate-300 text-xs">
                 {marketBreadth.unchanged}
-              </div>
+              </span>
             </div>
           </div>
         </div>
