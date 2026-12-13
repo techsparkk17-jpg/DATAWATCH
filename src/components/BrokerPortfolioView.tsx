@@ -23,6 +23,7 @@ import { auth, db } from '../lib/firebase';
 import { onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, User as FirebaseUser } from 'firebase/auth';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { SecureWebView } from './SecureWebView';
+import { ShoonyaApiTerminal } from './ShoonyaApiTerminal';
 import { UserProfile } from '../types';
 
 export interface BrokerOption {
@@ -113,6 +114,9 @@ export const BrokerPortfolioView: React.FC = () => {
   const [currentUser, setCurrentUser] = useState<FirebaseUser | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [loadingProfile, setLoadingProfile] = useState<boolean>(true);
+
+  // Active Portfolio Mode: Shoonya API Terminal vs Embedded Webviews
+  const [portfolioMode, setPortfolioMode] = useState<'shoonya-api' | 'web-portals'>('shoonya-api');
 
   // Active broker currently loaded in the WebView
   const [activeBroker, setActiveBroker] = useState<BrokerOption | null>(null);
@@ -382,8 +386,69 @@ export const BrokerPortfolioView: React.FC = () => {
         </div>
       </div>
 
-      {/* VIEW MODE 1: ACTIVE WEBVIEW WINDOW */}
-      {activeBroker ? (
+      {/* Portfolio Access Mode Selector */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <button
+          onClick={() => setPortfolioMode('shoonya-api')}
+          className={`p-3.5 rounded-2xl border transition-all text-left flex items-center justify-between gap-3 cursor-pointer ${
+            portfolioMode === 'shoonya-api'
+              ? 'bg-slate-800/90 border-amber-500/80 ring-1 ring-amber-500/30 shadow-md'
+              : 'bg-slate-900/40 border-slate-800 hover:bg-slate-800/40 text-slate-400'
+          }`}
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="text-2xl p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 shrink-0">🪙</span>
+            <div>
+              <div className="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5">
+                <span>Shoonya Live API Terminal</span>
+              </div>
+              <p className="text-[11px] text-slate-400">
+                Direct portfolio, cash & P&L sync using your Finvasia API Key
+              </p>
+            </div>
+          </div>
+          <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full shrink-0 border ${
+            portfolioMode === 'shoonya-api'
+              ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+              : 'bg-slate-800 text-slate-400 border-slate-700'
+          }`}>
+            Your Broker
+          </span>
+        </button>
+
+        <button
+          onClick={() => setPortfolioMode('web-portals')}
+          className={`p-3.5 rounded-2xl border transition-all text-left flex items-center justify-between gap-3 cursor-pointer ${
+            portfolioMode === 'web-portals'
+              ? 'bg-slate-800/90 border-sky-500/80 ring-1 ring-sky-500/30 shadow-md'
+              : 'bg-slate-900/40 border-slate-800 hover:bg-slate-800/40 text-slate-400'
+          }`}
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="text-2xl p-2 rounded-xl bg-sky-500/10 border border-sky-500/20 shrink-0">🌐</span>
+            <div>
+              <div className="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5">
+                <span>Broker Web Portals & WebViews</span>
+              </div>
+              <p className="text-[11px] text-slate-400">
+                Embedded browser component for 7 Indian broker portals
+              </p>
+            </div>
+          </div>
+          <span className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full shrink-0 border ${
+            portfolioMode === 'web-portals'
+              ? 'bg-sky-500/20 text-sky-300 border-sky-500/40'
+              : 'bg-slate-800 text-slate-400 border-slate-700'
+          }`}>
+            Web Portals
+          </span>
+        </button>
+      </div>
+
+      {/* RENDER SHOONYA API TERMINAL OR WEB PORTALS */}
+      {portfolioMode === 'shoonya-api' ? (
+        <ShoonyaApiTerminal />
+      ) : activeBroker ? (
         <div className="space-y-3">
           {/* Active Broker Navigation Bar */}
           <div className="bg-slate-900/90 border border-slate-800 rounded-xl px-3.5 py-2.5 backdrop-blur-md shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">

@@ -1,15 +1,15 @@
 import React from 'react';
-import { 
-  Home, 
-  TrendingUp, 
-  MessageSquare, 
-  Activity, 
-  Award, 
-  Eye, 
-  Star, 
-  Briefcase, 
+import {
+  Home,
+  TrendingUp,
+  MessageSquare,
+  Activity,
+  Award,
+  Eye,
+  Star,
+  Briefcase,
   BookOpen,
-  FileText 
+  FileText
 } from 'lucide-react';
 import { MainMenuItem, UserMenuItem } from '../types';
 
@@ -43,56 +43,57 @@ export const NavigationMenus: React.FC<NavigationMenusProps> = ({
   ];
 
   return (
-    <nav className="flex flex-col items-center bg-slate-900 shadow-2xl border border-slate-800 rounded-2xl py-2 px-2.5 sm:px-4 mt-1 mb-2">
-      {/* Primary Navigation Row */}
-      <div className="w-full max-w-4xl flex items-center justify-start sm:justify-items-center sm:grid sm:grid-cols-5 gap-1.5 sm:gap-6 overflow-x-auto no-scrollbar py-0.5">
-        {mainMenuItems.map((item) => {
-          const isActive = activeMainTab === item.label;
-          return (
-            <button
-              key={item.label}
-              id={`main-nav-${item.label.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
-              onClick={() => onSelectMainTab(item.label)}
-              className={`flex-shrink-0 sm:w-full flex items-center justify-center gap-1.5 px-3 py-1.5 sm:py-0.5 whitespace-nowrap text-[11px] sm:text-xs font-bold uppercase tracking-wider sm:tracking-widest transition-colors cursor-pointer rounded-lg sm:rounded-none ${
-                isActive
-                  ? 'text-sky-400 bg-sky-500/10 sm:bg-transparent sm:border-b-2 sm:border-sky-400 sm:pb-0.5'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800/50 sm:hover:bg-transparent'
-              }`}
-            >
-              <span className={isActive ? 'text-sky-400' : 'text-slate-500'}>
-                {item.icon}
-              </span>
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
-      </div>
+    <nav className="bg-[#131722] border border-[#2A2E39] rounded-xl px-3 sm:px-4 py-2">
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
+        {/* Primary Feeds */}
+        <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+          {mainMenuItems.map((item) => {
+            const isActive = activeMainTab === item.label;
+            return (
+              <button
+                key={item.label}
+                id={`main-nav-${item.label.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
+                onClick={() => onSelectMainTab(item.label)}
+                className={`relative flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  isActive
+                    ? 'bg-[#2962FF]/15 text-[#F0F3FA] border border-[#2962FF]/50'
+                    : 'text-[#787B86] hover:text-[#D1D4DC] hover:bg-[#1A1F2E] border border-transparent'
+                }`}
+              >
+                <span className={isActive ? 'text-[#2962FF]' : 'text-[#787B86]'}>
+                  {item.icon}
+                </span>
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
 
-      {/* Sleek Minimalist Divider */}
-      <div className="w-full max-w-4xl h-[1px] bg-slate-800 my-1.5 sm:my-2" />
+        <div className="h-px lg:h-5 lg:w-px bg-[#2A2E39] shrink-0" />
 
-      {/* Secondary User Workspace Row */}
-      <div className="w-full max-w-4xl flex items-center justify-start sm:justify-items-center sm:grid sm:grid-cols-5 gap-1.5 sm:gap-6 overflow-x-auto no-scrollbar py-0.5">
-        {userMenuItems.map((item) => {
-          const isActive = activeUserTab === item.label;
-          return (
-            <button
-              key={item.label}
-              id={`user-nav-${item.label.toLowerCase()}`}
-              onClick={() => onSelectUserTab(item.label)}
-              className={`flex-shrink-0 sm:w-full flex items-center justify-center gap-1.5 px-3 py-1.5 sm:py-0.5 whitespace-nowrap text-[11px] sm:text-xs font-bold uppercase tracking-wider sm:tracking-widest transition-colors cursor-pointer rounded-lg sm:rounded-none ${
-                isActive
-                  ? 'text-sky-400 bg-sky-500/10 sm:bg-transparent sm:border-b-2 sm:border-sky-400 sm:pb-0.5'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800/50 sm:hover:bg-transparent'
-              }`}
-            >
-              <span className={isActive ? 'text-sky-400' : 'text-slate-500'}>
-                {item.icon}
-              </span>
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
+        {/* Personal Desk */}
+        <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+          {userMenuItems.map((item) => {
+            const isActive = activeUserTab === item.label;
+            return (
+              <button
+                key={item.label}
+                id={`user-nav-${item.label.toLowerCase()}`}
+                onClick={() => onSelectUserTab(item.label)}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  isActive
+                    ? 'bg-[#2962FF]/15 text-[#F0F3FA] border border-[#2962FF]/50'
+                    : 'text-[#787B86] hover:text-[#D1D4DC] hover:bg-[#1A1F2E] border border-transparent'
+                }`}
+              >
+                <span className={isActive ? 'text-[#2962FF]' : 'text-[#787B86]'}>
+                  {item.icon}
+                </span>
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
     </nav>
   );

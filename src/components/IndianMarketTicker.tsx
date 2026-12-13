@@ -11,15 +11,14 @@ interface TickerItem {
 }
 
 const DEFAULT_INDIAN_MARKET_DATA: TickerItem[] = [
-  { label: 'NIFTY 50', value: '24,850.15', change: '+0.85%', isUp: true, category: 'index' },
-  { label: 'SENSEX (BSE)', value: '81,220.40', change: '+0.72%', isUp: true, category: 'index' },
-  { label: 'BANK NIFTY', value: '51,440.30', change: '+0.94%', isUp: true, category: 'index' },
-  { label: 'NIFTY IT', value: '38,650.80', change: '+0.45%', isUp: true, category: 'index' },
-  { label: 'USD / INR', value: '₹84.10', change: '-0.02%', isUp: false, category: 'currency', subtext: 'Forex' },
-  { label: 'IND GOLD (10g)', value: '₹75,450', change: '+0.40%', isUp: true, category: 'commodity' },
-  { label: 'IND SILVER (1kg)', value: '₹89,200', change: '+0.65%', isUp: true, category: 'commodity' },
-  { label: 'FII NET FLOW', value: '+₹1,842.5 Cr', change: 'NET BUY', isUp: true, category: 'flow', subtext: 'Daily Cash' },
-  { label: 'DII NET FLOW', value: '+₹960.2 Cr', change: 'NET BUY', isUp: true, category: 'flow', subtext: 'Daily Cash' },
+  { label: 'NIFTY 50', value: '--', change: '--', isUp: true, category: 'index' },
+  { label: 'SENSEX (BSE)', value: '--', change: '--', isUp: true, category: 'index' },
+  { label: 'BANK NIFTY', value: '--', change: '--', isUp: true, category: 'index' },
+  { label: 'NIFTY IT', value: '--', change: '--', isUp: true, category: 'index' },
+  { label: 'USD / INR', value: '--', change: '--', isUp: false, category: 'currency', subtext: 'Forex' },
+  { label: 'GOLD (COMEX)', value: '--', change: '--', isUp: true, category: 'commodity' },
+  { label: 'SILVER (COMEX)', value: '--', change: '--', isUp: true, category: 'commodity' },
+  { label: 'NSE PULSE', value: 'Live Feed', change: 'ACTIVE', isUp: true, category: 'flow', subtext: 'Real-time' },
 ];
 
 export const IndianMarketTicker: React.FC = () => {
@@ -37,43 +36,43 @@ export const IndianMarketTicker: React.FC = () => {
           const q = data.quotes;
           const updated: TickerItem[] = [];
 
-          if (q['^NSEI']) {
+          if (q['^NSEI'] && typeof q['^NSEI'].price === 'number') {
             updated.push({
               label: 'NIFTY 50',
-              value: q['^NSEI'].price.toLocaleString('en-IN', { maximumFractionDigits: 2 }),
+              value: q['^NSEI'].price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
               change: q['^NSEI'].formattedChangePercent,
               isUp: q['^NSEI'].isUp,
               category: 'index'
             });
           }
-          if (q['^BSESN']) {
+          if (q['^BSESN'] && typeof q['^BSESN'].price === 'number') {
             updated.push({
               label: 'SENSEX (BSE)',
-              value: q['^BSESN'].price.toLocaleString('en-IN', { maximumFractionDigits: 2 }),
+              value: q['^BSESN'].price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
               change: q['^BSESN'].formattedChangePercent,
               isUp: q['^BSESN'].isUp,
               category: 'index'
             });
           }
-          if (q['^NSEBANK']) {
+          if (q['^NSEBANK'] && typeof q['^NSEBANK'].price === 'number') {
             updated.push({
               label: 'BANK NIFTY',
-              value: q['^NSEBANK'].price.toLocaleString('en-IN', { maximumFractionDigits: 2 }),
+              value: q['^NSEBANK'].price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
               change: q['^NSEBANK'].formattedChangePercent,
               isUp: q['^NSEBANK'].isUp,
               category: 'index'
             });
           }
-          if (q['^CNXIT']) {
+          if (q['^CNXIT'] && typeof q['^CNXIT'].price === 'number') {
             updated.push({
               label: 'NIFTY IT',
-              value: q['^CNXIT'].price.toLocaleString('en-IN', { maximumFractionDigits: 2 }),
+              value: q['^CNXIT'].price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
               change: q['^CNXIT'].formattedChangePercent,
               isUp: q['^CNXIT'].isUp,
               category: 'index'
             });
           }
-          if (q['INR=X']) {
+          if (q['INR=X'] && typeof q['INR=X'].price === 'number') {
             updated.push({
               label: 'USD / INR',
               value: `₹${q['INR=X'].price.toFixed(2)}`,
@@ -83,24 +82,19 @@ export const IndianMarketTicker: React.FC = () => {
               subtext: 'Forex'
             });
           }
-          if (q['GC=F']) {
-            // Approx Indian 10g Gold calculation from oz rate
-            const inrUsd = q['INR=X']?.price || 84.0;
-            const gold10gInr = Math.round(((q['GC=F'].price * inrUsd) / 31.1035) * 10 * 1.15); // +15% customs
+          if (q['GC=F'] && typeof q['GC=F'].price === 'number') {
             updated.push({
-              label: 'GOLD (10g MCX Est)',
-              value: `₹${gold10gInr.toLocaleString('en-IN')}`,
+              label: 'GOLD (COMEX)',
+              value: `$${q['GC=F'].price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
               change: q['GC=F'].formattedChangePercent,
               isUp: q['GC=F'].isUp,
               category: 'commodity'
             });
           }
-          if (q['SI=F']) {
-            const inrUsd = q['INR=X']?.price || 84.0;
-            const silver1kgInr = Math.round(((q['SI=F'].price * inrUsd) / 31.1035) * 1000 * 1.12);
+          if (q['SI=F'] && typeof q['SI=F'].price === 'number') {
             updated.push({
-              label: 'SILVER (1kg Est)',
-              value: `₹${silver1kgInr.toLocaleString('en-IN')}`,
+              label: 'SILVER (COMEX)',
+              value: `$${q['SI=F'].price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
               change: q['SI=F'].formattedChangePercent,
               isUp: q['SI=F'].isUp,
               category: 'commodity'
@@ -130,44 +124,46 @@ export const IndianMarketTicker: React.FC = () => {
   const tickerItems = [...tickerData, ...tickerData, ...tickerData];
 
   return (
-    <div 
-      id="indian-market-ticker" 
-      className="w-full bg-slate-900/80 border border-slate-800/90 rounded-2xl my-2 px-1 py-1.5 backdrop-blur-md overflow-hidden relative flex items-center shadow-lg"
+    <div
+      id="indian-market-ticker"
+      className="w-full bg-[#131722] border border-[#2A2E39] rounded-xl px-1.5 py-1.5 overflow-hidden relative flex items-center"
     >
-      {/* Static Left Badge / Sticky Label */}
-      <div className="flex items-center gap-2 px-3 py-1 bg-slate-900/95 border-r border-slate-800 shrink-0 z-20 shadow-md rounded-l-xl">
-        <span className={`w-2 h-2 rounded-full ${isLive ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`} />
-        <span className="text-[11px] font-extrabold tracking-wider text-slate-200 uppercase whitespace-nowrap flex items-center gap-1.5">
-          <Landmark className="w-3.5 h-3.5 text-sky-400" />
-          <span>IND MARKETS {isLive && <span className="text-[9px] text-emerald-400">LIVE</span>}</span>
+      {/* Static Left Label */}
+      <div className="flex items-center gap-2 px-3 py-1 bg-[#131722] border-r border-[#2A2E39] shrink-0 z-20">
+        <span className={`w-1.5 h-1.5 rounded-sm ${isLive ? 'bg-[#089981]' : 'bg-[#F59E0B]'}`} />
+        <span className="text-[11px] font-bold tracking-wider text-[#D1D4DC] uppercase whitespace-nowrap flex items-center gap-1.5">
+          <Landmark className="w-3.5 h-3.5 text-[#2962FF]" />
+          <span>Markets {isLive && <span className="text-[10px] font-mono text-[#089981]">LIVE</span>}</span>
         </span>
       </div>
 
       {/* Scrolling Marquee Container */}
-      <div className="flex-1 overflow-hidden relative no-scrollbar py-0.5">
-        <div className="flex items-center gap-3 animate-marquee hover:[animation-play-state:paused] whitespace-nowrap min-w-max">
+      <div className="flex-1 overflow-hidden relative no-scrollbar py-0.5 pl-2">
+        <div className="flex items-center gap-2.5 animate-marquee hover:[animation-play-state:paused] whitespace-nowrap min-w-max">
           {tickerItems.map((item, index) => (
             <div
               key={`${item.label}-${index}`}
-              className="flex items-center gap-2 px-3 py-1 bg-slate-950/60 hover:bg-slate-800/80 border border-slate-800/90 rounded-xl transition-all text-xs shrink-0 shadow-sm"
+              className="flex items-center gap-2.5 px-2.5 py-1 bg-[#1A1F2E] hover:bg-[#22283A] border border-[#2A2E39] rounded-lg transition-colors text-xs shrink-0"
             >
               <div className="flex flex-col">
-                <span className="text-[10px] font-bold text-slate-400 tracking-wider uppercase flex items-center gap-1">
-                  {item.category === 'commodity' && <Coins className="w-3 h-3 text-amber-400 shrink-0" />}
-                  {item.category === 'currency' && <DollarSign className="w-3 h-3 text-emerald-400 shrink-0" />}
-                  {item.category === 'flow' && <Activity className="w-3 h-3 text-sky-400 shrink-0" />}
+                <span className="text-[10px] font-semibold text-[#787B86] tracking-wider uppercase flex items-center gap-1">
+                  {item.category === 'commodity' && <Coins className="w-3 h-3 text-[#F59E0B] shrink-0" />}
+                  {item.category === 'currency' && <DollarSign className="w-3 h-3 text-[#089981] shrink-0" />}
+                  {item.category === 'flow' && <Activity className="w-3 h-3 text-[#2962FF] shrink-0" />}
                   {item.label}
                 </span>
-                <span className="font-mono font-bold text-slate-100 text-[11px]">
+                <span className="font-mono tabular-nums font-semibold text-[#F0F3FA] text-[11px]">
                   {item.value}
                 </span>
               </div>
 
-              <div className={`flex items-center gap-0.5 text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded-lg ${
-                item.isUp 
-                  ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' 
-                  : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
-              }`}>
+              <div
+                className={`flex items-center gap-0.5 text-[10px] font-mono tabular-nums font-semibold px-1.5 py-0.5 rounded ${
+                  item.isUp
+                    ? 'bg-[#089981]/15 text-[#089981]'
+                    : 'bg-[#F23645]/15 text-[#F23645]'
+                }`}
+              >
                 {item.isUp ? (
                   <TrendingUp className="w-3 h-3 shrink-0" />
                 ) : (

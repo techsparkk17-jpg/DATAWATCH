@@ -257,22 +257,22 @@ export const DigitalClockWeather: React.FC = () => {
 
   return (
     <div className="relative z-30 w-full max-w-xs sm:max-w-sm md:max-w-[260px]">
-      <div className="bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-xl p-2.5 text-slate-100 shadow-xl hover:border-slate-700 transition-all">
+      <div className="bg-[#131722] border border-[#2A2E39] rounded-xl p-2.5 text-[#D1D4DC] hover:border-[#363C4E] transition-colors">
         
         {/* Time and Date Bar with Local Timezone */}
-        <div className="flex items-center justify-between border-b border-slate-800 pb-2 mb-2">
+        <div className="flex items-center justify-between border-b border-[#2A2E39] pb-2 mb-2">
           <div>
-            <div className="text-xl sm:text-2xl font-light text-sky-400 font-mono tracking-tight leading-none">
+            <div className="text-xl sm:text-2xl font-medium text-[#F0F3FA] font-mono tabular-nums tracking-tight leading-none">
               {formattedTime}
             </div>
           </div>
           <div className="text-right">
-            <div className="text-[11px] font-semibold text-slate-200 leading-tight">
+            <div className="text-[11px] font-semibold text-[#D1D4DC] leading-tight">
               {dayOfWeek}, {formattedDate}
             </div>
             <div className="flex items-center justify-end gap-1 mt-0.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="text-[9px] uppercase tracking-wider font-semibold text-emerald-400">
+              <span className="w-1.5 h-1.5 rounded-sm bg-[#089981]" />
+              <span className="text-[9px] uppercase tracking-wider font-mono font-semibold text-[#089981]">
                 {timeZoneDisplay}
               </span>
             </div>
@@ -281,14 +281,14 @@ export const DigitalClockWeather: React.FC = () => {
 
         {/* Current Weather Summary */}
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1.5 bg-slate-800/60 px-2 py-1 rounded-lg border border-slate-700/60 flex-1 mr-1.5 min-w-0">
+          <div className="flex items-center gap-1.5 bg-[#1A1F2E] px-2 py-1 rounded-lg border border-[#2A2E39] flex-1 mr-1.5 min-w-0">
             <span className="text-base sm:text-lg leading-none shrink-0" role="img" aria-label="weather">
               {isLoading ? '⏳' : weatherEmoji}
             </span>
             <div className="flex-1 min-w-0">
-              <div className="text-[11px] font-semibold text-white truncate leading-tight flex items-center justify-between gap-1">
-                <span className="flex items-center gap-0.5 truncate text-slate-100" title={`${weather.city}${weather.country ? ', ' + weather.country : ''}`}>
-                  <MapPin className="w-2.5 h-2.5 text-sky-400 shrink-0 inline" />
+              <div className="text-[11px] font-semibold text-[#F0F3FA] truncate leading-tight flex items-center justify-between gap-1">
+                <span className="flex items-center gap-0.5 truncate text-[#D1D4DC]" title={`${weather.city}${weather.country ? ', ' + weather.country : ''}`}>
+                  <MapPin className="w-2.5 h-2.5 text-[#2962FF] shrink-0 inline" />
                   <span className="truncate">{weather.city}{weather.country ? ` (${weather.country})` : ''}</span>
                 </span>
                 
@@ -297,16 +297,16 @@ export const DigitalClockWeather: React.FC = () => {
                   type="button"
                   onClick={() => setUnit(prev => prev === 'C' ? 'F' : 'C')}
                   title="Click to switch °C / °F"
-                  className="text-sky-400 font-bold ml-1 hover:text-sky-300 transition-colors shrink-0 text-[11px] bg-sky-950/40 px-1 py-0.5 rounded cursor-pointer"
+                  className="text-[#F0F3FA] font-mono tabular-nums font-bold ml-1 hover:text-[#2962FF] transition-colors shrink-0 text-[11px] bg-[#131722] border border-[#2A2E39] px-1.5 py-0.5 rounded cursor-pointer"
                 >
                   {isLoading ? '--' : `${weather.temp}°${unit}`}
                 </button>
               </div>
 
-              <div className="text-[9px] text-slate-400 truncate flex items-center justify-between">
+              <div className="text-[9px] text-[#787B86] truncate flex items-center justify-between">
                 <span className="truncate">{isLoading ? 'Detecting location...' : weather.condition}</span>
                 {weather.high !== 0 && !isLoading && (
-                  <span className="text-slate-500 text-[8px] shrink-0 ml-1">
+                  <span className="text-[#787B86] font-mono tabular-nums text-[8px] shrink-0 ml-1">
                     H:{weather.high}° L:{weather.low}°
                   </span>
                 )}
@@ -319,11 +319,11 @@ export const DigitalClockWeather: React.FC = () => {
             <button
               onClick={() => detectLocationAndWeather()}
               disabled={isLoading}
-              className="p-1.5 rounded-lg border border-slate-700 text-slate-400 hover:text-sky-400 hover:border-sky-500/30 hover:bg-slate-800 transition-all cursor-pointer disabled:opacity-50"
+              className="p-1.5 rounded-lg border border-[#2A2E39] bg-[#1A1F2E] text-[#787B86] hover:text-[#F0F3FA] hover:border-[#363C4E] transition-colors cursor-pointer disabled:opacity-50"
               title="Refresh / Re-detect current location"
             >
               {isLoading ? (
-                <Loader2 className="w-3 h-3 animate-spin text-sky-400" />
+                <Loader2 className="w-3 h-3 animate-spin text-[#2962FF]" />
               ) : (
                 <RefreshCw className="w-3 h-3" />
               )}
@@ -333,7 +333,7 @@ export const DigitalClockWeather: React.FC = () => {
             <button
               id="toggle-forecast-btn"
               onClick={() => setShowForecast(!showForecast)}
-              className="flex items-center gap-0.5 text-[9px] font-bold uppercase tracking-wider text-sky-400 hover:text-sky-300 bg-sky-500/10 hover:bg-sky-500/20 px-1.5 py-1.5 rounded-lg border border-sky-500/20 transition-all cursor-pointer"
+              className="flex items-center gap-0.5 text-[9px] font-bold uppercase tracking-wider text-[#D1D4DC] hover:text-white bg-[#1A1F2E] hover:bg-[#22283A] px-1.5 py-1.5 rounded-lg border border-[#2A2E39] transition-colors cursor-pointer"
               title="Toggle 5-Day Forecast"
             >
               <span>5-Day</span>
@@ -344,17 +344,17 @@ export const DigitalClockWeather: React.FC = () => {
 
         {/* 5-Day Forecast Dropdown */}
         {showForecast && (
-          <div className="absolute top-full left-0 mt-2 w-64 bg-slate-900 border border-slate-700 rounded-xl p-2.5 shadow-2xl z-50 animate-fadeIn">
-            <div className="flex items-center justify-between text-[10px] font-bold text-slate-400 pb-1.5 border-b border-slate-800 mb-2">
+          <div className="absolute top-full left-0 mt-2 w-64 bg-[#131722] border border-[#2A2E39] rounded-xl p-2.5 shadow-2xl z-50">
+            <div className="flex items-center justify-between text-[10px] font-bold text-[#787B86] pb-1.5 border-b border-[#2A2E39] mb-2">
               <span className="flex items-center gap-1">
-                <MapPin className="w-2.5 h-2.5 text-sky-400" />
+                <MapPin className="w-2.5 h-2.5 text-[#2962FF]" />
                 <span>5-DAY FORECAST</span>
               </span>
-              <span className="text-sky-400 truncate max-w-[110px]">{weather.city}</span>
+              <span className="text-[#F0F3FA] truncate max-w-[110px]">{weather.city}</span>
             </div>
 
             {weather.forecast.length === 0 ? (
-              <div className="text-[10px] text-slate-400 text-center py-2">
+              <div className="text-[10px] text-[#787B86] text-center py-2">
                 Loading forecast data...
               </div>
             ) : (
@@ -362,27 +362,27 @@ export const DigitalClockWeather: React.FC = () => {
                 {weather.forecast.map((day, idx) => (
                   <div 
                     key={idx}
-                    className="flex items-center justify-between bg-slate-800/50 p-1.5 rounded-lg text-[11px]"
+                    className="flex items-center justify-between bg-[#1A1F2E] border border-[#2A2E39] p-1.5 rounded-lg text-[11px]"
                   >
                     <div className="flex items-center gap-1.5 w-20">
                       {getWeatherIcon(day.icon)}
                       <div>
-                        <span className="font-semibold text-slate-200 text-[10px] block leading-tight">{day.dayName}</span>
-                        <span className="text-[8px] text-slate-500 block leading-tight">{day.date}</span>
+                        <span className="font-semibold text-[#F0F3FA] text-[10px] block leading-tight">{day.dayName}</span>
+                        <span className="text-[8px] text-[#787B86] block leading-tight">{day.date}</span>
                       </div>
                     </div>
-                    <span className="text-[10px] text-slate-400 truncate max-w-[65px]">{day.condition}</span>
-                    <div className="text-right font-medium text-[10px]">
-                      <span className="text-white">{day.tempMax}°</span>
-                      <span className="text-slate-500 ml-1">{day.tempMin}°</span>
+                    <span className="text-[10px] text-[#9598A1] truncate max-w-[65px]">{day.condition}</span>
+                    <div className="text-right font-mono tabular-nums font-medium text-[10px]">
+                      <span className="text-[#F0F3FA]">{day.tempMax}°</span>
+                      <span className="text-[#787B86] ml-1">{day.tempMin}°</span>
                     </div>
                   </div>
                 ))}
               </div>
             )}
             
-            <div className="mt-2 pt-1 border-t border-slate-800 flex items-center justify-between text-[8px] text-slate-500">
-              <span>Live Open-Meteo API</span>
+            <div className="mt-2 pt-1 border-t border-[#2A2E39] flex items-center justify-between text-[8px] text-[#787B86]">
+              <span>Open-Meteo</span>
               <span>Unit: °{unit}</span>
             </div>
           </div>

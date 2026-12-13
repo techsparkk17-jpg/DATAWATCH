@@ -6,10 +6,9 @@ import { ActiveTabContent } from './components/ActiveTabContent';
 import { HeaderTitle } from './components/HeaderTitle';
 import { IndianMarketTicker } from './components/IndianMarketTicker';
 import { MainMenuItem, UserMenuItem } from './types';
-import { TrendingUp, ShieldAlert, Sparkles } from 'lucide-react';
 
 export default function App() {
-  const [activeMainTab, setActiveMainTab] = useState<MainMenuItem | null>('Market Data');
+  const [activeMainTab, setActiveMainTab] = useState<MainMenuItem | null>('Home');
   const [activeUserTab, setActiveUserTab] = useState<UserMenuItem | null>(null);
 
   const handleSelectMainTab = (tab: MainMenuItem) => {
@@ -23,64 +22,57 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans antialiased selection:bg-blue-500 selection:text-white relative overflow-x-hidden">
-      {/* Background ambient lighting effects */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-blue-600/10 blur-[130px] pointer-events-none rounded-full" />
-      <div className="absolute top-40 right-10 w-[400px] h-[300px] bg-indigo-600/10 blur-[100px] pointer-events-none rounded-full" />
+    <div className="min-h-screen bg-[#0B0E14] text-[#D1D4DC] font-sans antialiased selection:bg-[#2962FF] selection:text-white overflow-x-hidden">
+      {/* Top Portal Shell */}
+      <header className="border-b border-[#2A2E39] bg-[#0E121A]">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-3 sm:gap-4">
+            {/* Left: Clock + Weather */}
+            <div className="w-full md:w-auto flex justify-center md:justify-start shrink-0">
+              <DigitalClockWeather />
+            </div>
 
-      {/* Main Container */}
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-2 pb-6 relative z-10">
-        
-        {/* Top Header Flex Row */}
-        <div className="flex flex-col md:flex-row items-center md:items-start justify-between gap-3 sm:gap-4 mb-1 relative">
-          
-          {/* Top Left Corner: Digital Clock + Date + Day + Weather Forecast Widget */}
-          <div className="w-full md:w-auto flex justify-center md:justify-start shrink-0">
-            <DigitalClockWeather />
+            {/* Center: Custom SVG Brand Lockup */}
+            <HeaderTitle />
+
+            {/* Right: Firebase Auth */}
+            <div className="w-full md:w-auto flex justify-center md:justify-end shrink-0">
+              <AuthWidget />
+            </div>
           </div>
-
-          {/* Center: Prominent App Name Header + Tagline with Font Customizer */}
-          <HeaderTitle />
-
-          {/* Top Right Corner: Firebase Login Box & Create User ID */}
-          <div className="w-full md:w-auto flex justify-center md:justify-end shrink-0">
-            <AuthWidget />
-          </div>
-
         </div>
+      </header>
 
-        {/* Divider line */}
-        <div className="w-full h-px bg-gradient-to-r from-transparent via-slate-800 to-transparent my-1" />
-
-        {/* Indian Market Indices Ticker Bar */}
+      {/* Main Workspace */}
+      <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-3 pb-8 space-y-3">
+        {/* Live Indices Ribbon */}
         <IndianMarketTicker />
 
-        {/* Navigation Menus Section */}
-        <NavigationMenus 
+        {/* Navigation Command Bar */}
+        <NavigationMenus
           activeMainTab={activeMainTab}
           onSelectMainTab={handleSelectMainTab}
           activeUserTab={activeUserTab}
           onSelectUserTab={handleSelectUserTab}
         />
 
-        {/* Content Preview for the Selected View */}
-        <ActiveTabContent 
+        {/* Active View */}
+        <ActiveTabContent
           activeMainTab={activeMainTab}
           activeUserTab={activeUserTab}
         />
 
-        {/* Footer info */}
-        <footer className="mt-12 pt-6 border-t border-slate-900 text-center text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>Datawatch Step-by-Step Financial Analytics Architecture</span>
+        {/* Minimal Footer */}
+        <footer className="mt-10 pt-4 border-t border-[#2A2E39] text-xs text-[#787B86] flex flex-col sm:flex-row items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-sm bg-[#089981]" />
+            <span>Datawatch Market Terminal</span>
           </div>
-          <div>
-            Powered by Google Firebase Auth & Firestore
+          <div className="font-mono text-[11px] text-[#787B86]">
+            Graphite Desk · Real-Time Feeds
           </div>
         </footer>
-
-      </div>
+      </main>
     </div>
   );
 }

@@ -175,35 +175,35 @@ export const AuthWidget: React.FC = () => {
 
   return (
     <div className="relative z-30 w-full max-w-xs sm:max-w-sm md:max-w-[260px]">
-      <div className="bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-xl p-2.5 text-slate-100 shadow-xl hover:border-slate-700 transition-all">
+      <div className="bg-[#131722] border border-[#2A2E39] rounded-xl p-2.5 text-[#D1D4DC] hover:border-[#363C4E] transition-colors">
         {currentUser ? (
           /* LOGGED IN USER PROFILE DISPLAY */
           <div className="space-y-2">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-1.5">
+            <div className="flex items-center justify-between border-b border-[#2A2E39] pb-1.5">
               <div className="flex items-center gap-1.5 min-w-0">
-                <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-sky-600 to-blue-500 flex items-center justify-center font-bold text-white text-xs border border-sky-400/30 shrink-0">
+                <div className="w-7 h-7 rounded-lg bg-[#2962FF] flex items-center justify-center font-bold text-white text-xs shrink-0">
                   {userProfile?.username?.charAt(0).toUpperCase() || 'U'}
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-semibold text-white leading-tight truncate">
+                  <div className="text-xs font-semibold text-[#F0F3FA] leading-tight truncate">
                     {userProfile?.username || 'Datawatch User'}
                   </div>
-                  <div className="text-[9px] text-slate-400 truncate max-w-[130px]">
+                  <div className="text-[9px] text-[#787B86] truncate max-w-[130px]">
                     {currentUser.email}
                   </div>
                 </div>
               </div>
 
-              <span className="inline-flex items-center gap-0.5 text-[9px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1.5 py-0.5 rounded-full font-medium shrink-0">
-                <ShieldCheck className="w-2.5 h-2.5 text-emerald-400" />
-                Firebase
+              <span className="inline-flex items-center gap-0.5 text-[9px] bg-[#089981]/15 text-[#089981] border border-[#089981]/30 px-1.5 py-0.5 rounded font-medium shrink-0">
+                <ShieldCheck className="w-2.5 h-2.5 text-[#089981]" />
+                Verified
               </span>
             </div>
 
             <button
               id="logout-btn"
               onClick={handleLogout}
-              className="w-full flex items-center justify-center gap-1 py-1 px-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 font-medium text-[10px] transition-all cursor-pointer"
+              className="w-full flex items-center justify-center gap-1 py-1 px-2 rounded-lg bg-[#F23645]/10 hover:bg-[#F23645]/20 text-[#F23645] border border-[#F23645]/30 font-medium text-[10px] transition-colors cursor-pointer"
             >
               <LogOut className="w-3 h-3" />
               <span>Log Out</span>
@@ -213,10 +213,10 @@ export const AuthWidget: React.FC = () => {
           /* COMPACT LOGIN / CREATE USER ID / FORGOT PASSWORD FORM */
           <form onSubmit={handleAuthSubmit} className="space-y-1.5">
             {/* Top Bar matching clock header */}
-            <div className="flex items-center justify-between border-b border-slate-800 pb-1.5">
+            <div className="flex items-center justify-between border-b border-[#2A2E39] pb-1.5">
               <div className="flex items-center gap-1">
-                <KeyRound className="w-3 h-3 text-sky-400" />
-                <span className="text-[11px] font-semibold text-slate-200 leading-tight">
+                <KeyRound className="w-3 h-3 text-[#2962FF]" />
+                <span className="text-[11px] font-semibold text-[#F0F3FA] leading-tight">
                   {authMode === 'forgot' ? 'Reset Password' : authMode === 'register' ? 'Create User ID' : 'User Login'}
                 </span>
               </div>
@@ -228,7 +228,7 @@ export const AuthWidget: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => switchMode('forgot')}
-                      className="text-[9px] text-slate-400 hover:text-sky-300 transition-colors cursor-pointer mr-0.5"
+                      className="text-[9px] text-[#787B86] hover:text-[#D1D4DC] transition-colors cursor-pointer mr-0.5"
                       title="Forgot your password?"
                     >
                       Forgot?
@@ -236,7 +236,7 @@ export const AuthWidget: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => switchMode('register')}
-                      className="text-[9px] font-semibold text-sky-400 hover:text-sky-300 bg-sky-500/10 hover:bg-sky-500/20 px-1.5 py-0.5 rounded border border-sky-500/20 transition-all cursor-pointer"
+                      className="text-[9px] font-semibold text-[#F0F3FA] bg-[#1A1F2E] hover:bg-[#22283A] px-1.5 py-0.5 rounded border border-[#2A2E39] transition-colors cursor-pointer"
                     >
                       + New ID
                     </button>
@@ -245,7 +245,7 @@ export const AuthWidget: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => switchMode('login')}
-                    className="text-[9px] font-semibold text-sky-400 hover:text-sky-300 bg-sky-500/10 hover:bg-sky-500/20 px-1.5 py-0.5 rounded border border-sky-500/20 transition-all cursor-pointer"
+                    className="text-[9px] font-semibold text-[#F0F3FA] bg-[#1A1F2E] hover:bg-[#22283A] px-1.5 py-0.5 rounded border border-[#2A2E39] transition-colors cursor-pointer"
                   >
                     ← Sign In
                   </button>
@@ -262,7 +262,7 @@ export const AuthWidget: React.FC = () => {
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="Username"
-                  className="w-full bg-slate-950 border border-slate-800 text-[10px] px-1.5 py-1 rounded focus:border-sky-500 outline-none placeholder:text-slate-600 text-white leading-none"
+                  className="w-full bg-[#0B0E14] border border-[#2A2E39] text-[10px] px-1.5 py-1 rounded focus:border-[#2962FF] outline-none placeholder:text-[#787B86] text-[#F0F3FA] leading-none"
                 />
                 <input
                   id="auth-email-input"
@@ -270,7 +270,7 @@ export const AuthWidget: React.FC = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Email / ID"
-                  className="w-full bg-slate-950 border border-slate-800 text-[10px] px-1.5 py-1 rounded focus:border-sky-500 outline-none placeholder:text-slate-600 text-white leading-none"
+                  className="w-full bg-[#0B0E14] border border-[#2A2E39] text-[10px] px-1.5 py-1 rounded focus:border-[#2962FF] outline-none placeholder:text-[#787B86] text-[#F0F3FA] leading-none"
                   required
                 />
               </div>
@@ -282,7 +282,7 @@ export const AuthWidget: React.FC = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Registered email address"
-                  className="w-full bg-slate-950 border border-slate-800 text-[10px] px-2 py-1 rounded focus:border-sky-500 outline-none placeholder:text-slate-600 text-white leading-none"
+                  className="w-full bg-[#0B0E14] border border-[#2A2E39] text-[10px] px-2 py-1 rounded focus:border-[#2962FF] outline-none placeholder:text-[#787B86] text-[#F0F3FA] leading-none"
                   required
                 />
               </div>
@@ -294,7 +294,7 @@ export const AuthWidget: React.FC = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Username or Email"
-                  className="w-full bg-slate-950 border border-slate-800 text-[10px] px-2 py-1 rounded focus:border-sky-500 outline-none placeholder:text-slate-600 text-white leading-none"
+                  className="w-full bg-[#0B0E14] border border-[#2A2E39] text-[10px] px-2 py-1 rounded focus:border-[#2962FF] outline-none placeholder:text-[#787B86] text-[#F0F3FA] leading-none"
                   required
                 />
               </div>
@@ -307,7 +307,7 @@ export const AuthWidget: React.FC = () => {
                   id="auth-reset-btn"
                   type="submit"
                   disabled={loading}
-                  className="w-full py-1 px-2.5 rounded text-[10px] font-bold bg-amber-600 hover:bg-amber-500 text-white border border-amber-500 shadow-sm shadow-amber-900/30 transition-all cursor-pointer flex items-center justify-center gap-1 shrink-0 disabled:opacity-50"
+                  className="w-full py-1 px-2.5 rounded text-[10px] font-bold bg-[#F59E0B] hover:bg-[#D97706] text-[#0B0E14] transition-colors cursor-pointer flex items-center justify-center gap-1 shrink-0 disabled:opacity-50"
                 >
                   {loading ? (
                     <Loader2 className="w-3 h-3 animate-spin" />
@@ -328,13 +328,13 @@ export const AuthWidget: React.FC = () => {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Password"
-                    className="w-full bg-slate-950 border border-slate-800 text-[10px] px-2 py-1 rounded pr-5 focus:border-sky-500 outline-none placeholder:text-slate-600 text-white leading-none"
+                    className="w-full bg-[#0B0E14] border border-[#2A2E39] text-[10px] px-2 py-1 rounded pr-5 focus:border-[#2962FF] outline-none placeholder:text-[#787B86] text-[#F0F3FA] leading-none"
                     required
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-1 top-1.5 text-slate-500 hover:text-slate-300 cursor-pointer"
+                    className="absolute right-1 top-1.5 text-[#787B86] hover:text-[#D1D4DC] cursor-pointer"
                     title={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? <EyeOff className="w-2.5 h-2.5" /> : <Eye className="w-2.5 h-2.5" />}
@@ -345,7 +345,7 @@ export const AuthWidget: React.FC = () => {
                   id="auth-submit-btn"
                   type="submit"
                   disabled={loading}
-                  className="py-1 px-2.5 rounded text-[10px] font-bold bg-sky-600 hover:bg-sky-500 text-white border border-sky-500 shadow-sm shadow-sky-900/30 transition-all cursor-pointer flex items-center justify-center gap-1 shrink-0 disabled:opacity-50"
+                  className="py-1 px-2.5 rounded text-[10px] font-bold bg-[#2962FF] hover:bg-[#1E53E5] text-white transition-colors cursor-pointer flex items-center justify-center gap-1 shrink-0 disabled:opacity-50"
                 >
                   {loading ? (
                     <Loader2 className="w-3 h-3 animate-spin" />
@@ -366,15 +366,15 @@ export const AuthWidget: React.FC = () => {
 
             {/* Inline Micro Notification (Error or Success) */}
             {errorMsg && (
-              <div className="text-[9px] text-red-400 flex items-center gap-1 truncate pt-0.5" title={errorMsg}>
-                <AlertCircle className="w-2.5 h-2.5 shrink-0 text-red-400" />
+              <div className="text-[9px] text-[#F23645] flex items-center gap-1 truncate pt-0.5" title={errorMsg}>
+                <AlertCircle className="w-2.5 h-2.5 shrink-0 text-[#F23645]" />
                 <span className="truncate">{errorMsg}</span>
               </div>
             )}
 
             {successMsg && (
-              <div className="text-[9px] text-emerald-400 flex items-center gap-1 truncate pt-0.5" title={successMsg}>
-                <CheckCircle2 className="w-2.5 h-2.5 shrink-0 text-emerald-400" />
+              <div className="text-[9px] text-[#089981] flex items-center gap-1 truncate pt-0.5" title={successMsg}>
+                <CheckCircle2 className="w-2.5 h-2.5 shrink-0 text-[#089981]" />
                 <span className="truncate">{successMsg}</span>
               </div>
             )}

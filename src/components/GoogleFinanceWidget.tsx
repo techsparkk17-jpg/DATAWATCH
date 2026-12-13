@@ -40,10 +40,11 @@ export const GoogleFinanceWidget: React.FC = () => {
     try {
       const res = await fetch(`/api/finance/google-quote?symbol=${encodeURIComponent(symbol)}`);
       const json = await res.json();
-      if (json.success) {
+      if (json.success && !json.error) {
         setData(json);
       } else {
-        setError(json.message || 'Failed to fetch Google Finance data');
+        setData(null);
+        setError(json.error === 'Data unavailable' ? '{"error": "Data unavailable"}' : (json.message || '{"error": "Data unavailable"}'));
       }
     } catch (err: any) {
       setError('Connection error syncing with Google Finance');
