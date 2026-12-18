@@ -15,6 +15,7 @@ import { MarketDataView } from './MarketDataView';
 import { StockBuzzView } from './StockBuzzView';
 import { SentimentView } from './SentimentView';
 import { TopPicksView } from './TopPicksView';
+import { ThaiLearnView } from './ThaiLearnView';
 import { WatchlistView } from './WatchlistView';
 import { FavouritesView } from './FavouritesView';
 import { BrokerPortfolioView } from './BrokerPortfolioView';
@@ -169,11 +170,19 @@ export const ActiveTabContent: React.FC<ActiveTabContentProps> = ({
     );
   }
 
+  if (activeMainTab === 'Thai Learn') {
+    return (
+      <div className="w-full mt-2 text-[#F0F3FA]">
+        <ThaiLearnView />
+      </div>
+    );
+  }
+
   // Home / Default View (Global Market Indices Dashboard with Live Google Finance Quotes)
   return (
     <div className="w-full mt-2 text-[#F0F3FA] space-y-4">
       {/* Market Overview Card */}
-      <div className="w-full bg-[#131722] rounded-xl border border-[#2A2E39] p-4 sm:p-5 space-y-4">
+      <div className="w-full bg-[#131722]/85 backdrop-blur-[2px] rounded-xl border border-[#2A2E39] p-4 sm:p-5 space-y-4">
         {/* Header Bar */}
         <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-2.5 pb-3 border-b border-[#2A2E39]">
           <div className="flex items-center gap-2.5 flex-wrap">

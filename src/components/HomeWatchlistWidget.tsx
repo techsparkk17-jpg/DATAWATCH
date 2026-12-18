@@ -155,7 +155,7 @@ export const HomeWatchlistWidget: React.FC = () => {
     <section
       id="home-watchlist-widget"
       aria-label="Stock Watchlist"
-      className="w-full bg-[#131722] rounded-xl border border-[#2A2E39] p-4 sm:p-5 space-y-3.5"
+      className="w-full bg-[#131722]/85 backdrop-blur-[2px] rounded-xl border border-[#2A2E39] p-4 sm:p-5 space-y-3.5"
     >
       {/* Header Bar */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 pb-3 border-b border-[#2A2E39]">

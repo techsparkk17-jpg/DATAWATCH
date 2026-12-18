@@ -1,8 +1,144 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Global safety net: default deny everything unless explicitly matched
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Validation blueprint: User profile (/users/{userId})
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'email'])
+        && data.keys().hasOnly([
+          'uid',
+          'username',
+          'email',
+          'createdAt',
+          'defaultBrokerId',
+          'defaultBrokerName',
+          'defaultBrokerUrl'
+        ])
+        && data.uid is string && data.uid.size() <= 128 && data.uid == userId
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && (!('username' in data) || (data.username is string && data.username.size() <= 100))
+        && (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64))
+        && (!('defaultBrokerId' in data) || data.defaultBrokerId == null || (data.defaultBrokerId is string && data.defaultBrokerId.size() <= 64))
+        && (!('defaultBrokerName' in data) || data.defaultBrokerName == null || (data.defaultBrokerName is string && data.defaultBrokerName.size() <= 120))
+        && (!('defaultBrokerUrl' in data) || data.defaultBrokerUrl == null || (data.defaultBrokerUrl is string && data.defaultBrokerUrl.size() <= 500));
+    }
+
+    // Validation blueprint: Thai learning progress (/users/{userId}/thaiProgress/{progressId})
+    function isValidThaiProgress(data, userId) {
+      return data.keys().hasAll([
+          'userId',
+          'currentDay',
+          'learnedWordIds',
+          'dailyCount',
+          'lastStudyDate',
+          'lastCompletedDate',
+          'completedDays',
+          'streakDays',
+          'politeMode',
+          'lastQuizScore',
+          'lastQuizDay',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'currentDay',
+          'learnedWordIds',
+          'dailyCount',
+          'lastStudyDate',
+          'lastCompletedDate',
+          'completedDays',
+          'streakDays',
+          'politeMode',
+          'lastQuizScore',
+          'lastQuizDay',
+          'updatedAt'
+        ])
+        && data.userId is string && data.userId.size() <= 128 && data.userId == userId
+        && data.currentDay is int && data.currentDay >= 1 && data.currentDay <= 10
+        && data.learnedWordIds is list && data.learnedWordIds.size() <= 200
+        && (data.learnedWordIds.size() == 0 || (data.learnedWordIds[0] is string && data.learnedWordIds[0].size() <= 32))
+        && data.dailyCount is int && data.dailyCount >= 0 && data.dailyCount <= 50
+        && data.lastStudyDate is string && data.lastStudyDate.size() <= 32
+        && data.lastCompletedDate is string && data.lastCompletedDate.size() <= 32
+        && data.completedDays is list && data.completedDays.size() <= 30
+        && (data.completedDays.size() == 0 || (data.completedDays[0] is int && data.completedDays[0] >= 1 && data.completedDays[0] <= 10))
+        && data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 3650
+        && data.politeMode in ['male', 'female']
+        && data.lastQuizScore is int && data.lastQuizScore >= 0 && data.lastQuizScore <= 10
+        && data.lastQuizDay is int && data.lastQuizDay >= 0 && data.lastQuizDay <= 10
+        && data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
     match /users/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId);
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'username',
+          'defaultBrokerId',
+          'defaultBrokerName',
+          'defaultBrokerUrl'
+        ]);
+      allow delete: if false;
+
+      match /thaiProgress/{progressId} {
+        allow get: if isValidId(userId) && isValidId(progressId) && isOwner(userId);
+        allow list: if false;
+        allow create: if isValidId(userId)
+          && progressId == 'state'
+          && isOwner(userId)
+          && isValidThaiProgress(incoming(), userId);
+        allow update: if isValidId(userId)
+          && progressId == 'state'
+          && isOwner(userId)
+          && isValidThaiProgress(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'currentDay',
+            'learnedWordIds',
+            'dailyCount',
+            'lastStudyDate',
+            'lastCompletedDate',
+            'completedDays',
+            'streakDays',
+            'politeMode',
+            'lastQuizScore',
+            'lastQuizDay',
+            'updatedAt'
+          ]);
+        allow delete: if false;
+      }
     }
   }
 }

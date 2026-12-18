@@ -37,7 +37,8 @@ export type MainMenuItem =
   | 'Market Data'
   | 'Stock Buzz'
   | 'Sentiment'
-  | 'Top Picks';
+  | 'Top Picks'
+  | 'Thai Learn';
 
 export type UserMenuItem = 
   | 'Watchlist'

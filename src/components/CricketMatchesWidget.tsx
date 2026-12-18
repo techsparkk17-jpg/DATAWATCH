@@ -194,7 +194,7 @@ export const CricketMatchesWidget: React.FC = () => {
     <section
       id="cricket-matches-widget"
       aria-label="Live Cricket Matches"
-      className="w-full bg-[#131722] rounded-xl border border-[#2A2E39] p-4 sm:p-5 space-y-4"
+      className="w-full bg-[#131722]/85 backdrop-blur-[2px] rounded-xl border border-[#2A2E39] p-4 sm:p-5 space-y-4"
     >
       {/* Header Bar */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-[#2A2E39]">
@@ -206,7 +206,7 @@ export const CricketMatchesWidget: React.FC = () => {
             </h3>
           </div>
           <p className="text-xs text-[#787B86]">
-            Senior international Test, ODI &amp; T20I matches · Big Balls Sports Data
+            Matches featuring Test-playing nations (Test, ODI &amp; T20I) · Big Balls Sports Data
           </p>
         </div>
 
@@ -319,7 +319,7 @@ export const CricketMatchesWidget: React.FC = () => {
         <div className="py-6 px-4 text-center space-y-3 border border-[#2A2E39] rounded-xl bg-[#0B0E14]">
           <p className="text-xs text-[#787B86]">
             No {statusFilter !== 'all' ? `${statusFilter === 'scheduled' ? 'upcoming' : statusFilter} ` : ''}
-            international {league === 'all' ? 'cricket' : league.toUpperCase()} matches returned right now.
+            {league === 'all' ? 'cricket' : league.toUpperCase()} matches featuring Test-playing nations right now.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2">
             {statusFilter !== 'all' && (

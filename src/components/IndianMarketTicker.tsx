@@ -126,7 +126,7 @@ export const IndianMarketTicker: React.FC = () => {
   return (
     <div
       id="indian-market-ticker"
-      className="w-full bg-[#131722] border border-[#2A2E39] rounded-xl px-1.5 py-1.5 overflow-hidden relative flex items-center"
+      className="w-full bg-[#131722]/85 backdrop-blur-[2px] border border-[#2A2E39] rounded-xl px-1.5 py-1.5 overflow-hidden relative flex items-center"
     >
       {/* Static Left Label */}
       <div className="flex items-center gap-2 px-3 py-1 bg-[#131722] border-r border-[#2A2E39] shrink-0 z-20">

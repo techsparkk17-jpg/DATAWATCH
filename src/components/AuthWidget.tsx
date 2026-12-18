@@ -175,7 +175,7 @@ export const AuthWidget: React.FC = () => {
 
   return (
     <div className="relative z-30 w-full max-w-xs sm:max-w-sm md:max-w-[260px]">
-      <div className="bg-[#131722] border border-[#2A2E39] rounded-xl p-2.5 text-[#D1D4DC] hover:border-[#363C4E] transition-colors">
+      <div className="bg-[#131722]/85 backdrop-blur-[2px] border border-[#2A2E39] rounded-xl p-2.5 text-[#D1D4DC] hover:border-[#363C4E] transition-colors">
         {currentUser ? (
           /* LOGGED IN USER PROFILE DISPLAY */
           <div className="space-y-2">

@@ -127,7 +127,7 @@ export const BettingOddsWidget: React.FC = () => {
     <section
       id="sharpapi-betting-odds-widget"
       aria-label="Live Betting Odds"
-      className="w-full bg-[#131722] rounded-xl border border-[#2A2E39] p-4 sm:p-5 space-y-4"
+      className="w-full bg-[#131722]/85 backdrop-blur-[2px] rounded-xl border border-[#2A2E39] p-4 sm:p-5 space-y-4"
     >
       {/* Header Bar */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-[#2A2E39]">
@@ -139,7 +139,7 @@ export const BettingOddsWidget: React.FC = () => {
             </h3>
           </div>
           <p className="text-xs text-[#787B86]">
-            Live &amp; upcoming sportsbook lines · SharpAPI Data
+            Live &amp; upcoming sportsbook lines (Cricket: Test-playing nations) · SharpAPI Data
           </p>
         </div>
 
@@ -262,7 +262,7 @@ export const BettingOddsWidget: React.FC = () => {
       {!loading && !errorMsg && events.length === 0 && (
         <div className="py-6 px-4 text-center space-y-3 border border-[#2A2E39] rounded-xl bg-[#0B0E14]">
           <p className="text-xs text-[#787B86]">
-            No active {sport === 'all' ? 'sports' : sport} odds returned by SharpAPI right now.
+            No active {sport === 'all' ? 'sports' : sport === 'cricket' ? 'Test-playing nation cricket' : sport} odds returned right now.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2">
             {sport !== 'all' && (

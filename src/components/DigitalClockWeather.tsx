@@ -257,7 +257,7 @@ export const DigitalClockWeather: React.FC = () => {
 
   return (
     <div className="relative z-30 w-full max-w-xs sm:max-w-sm md:max-w-[260px]">
-      <div className="bg-[#131722] border border-[#2A2E39] rounded-xl p-2.5 text-[#D1D4DC] hover:border-[#363C4E] transition-colors">
+      <div className="bg-[#131722]/85 backdrop-blur-[2px] border border-[#2A2E39] rounded-xl p-2.5 text-[#D1D4DC] hover:border-[#363C4E] transition-colors">
         
         {/* Time and Date Bar with Local Timezone */}
         <div className="flex items-center justify-between border-b border-[#2A2E39] pb-2 mb-2">

@@ -5,6 +5,7 @@ import {
   MessageSquare,
   Activity,
   Award,
+  Languages,
   Eye,
   Star,
   Briefcase,
@@ -32,6 +33,7 @@ export const NavigationMenus: React.FC<NavigationMenusProps> = ({
     { label: 'Stock Buzz', icon: <MessageSquare className="w-3.5 h-3.5" /> },
     { label: 'Sentiment', icon: <Activity className="w-3.5 h-3.5" /> },
     { label: 'Top Picks', icon: <Award className="w-3.5 h-3.5" /> },
+    { label: 'Thai Learn', icon: <Languages className="w-3.5 h-3.5" /> },
   ];
 
   const userMenuItems: { label: UserMenuItem; icon: React.ReactNode }[] = [
@@ -43,7 +45,7 @@ export const NavigationMenus: React.FC<NavigationMenusProps> = ({
   ];
 
   return (
-    <nav className="bg-[#131722] border border-[#2A2E39] rounded-xl px-3 sm:px-4 py-2">
+    <nav className="bg-[#131722]/85 backdrop-blur-[2px] border border-[#2A2E39] rounded-xl px-3 sm:px-4 py-2">
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
         {/* Primary Feeds */}
         <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">

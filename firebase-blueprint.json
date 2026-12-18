@@ -2,38 +2,131 @@
   "entities": {
     "users": {
       "title": "User Profiles",
-      "description": "Stores user account information",
+      "description": "Stores user account information and broker portal defaults",
+      "type": "object",
       "properties": {
         "uid": {
           "type": "string",
-          "description": "Firebase Auth UID"
+          "description": "Firebase Auth UID",
+          "maxLength": 128
         },
         "username": {
           "type": "string",
-          "description": "User chosen username"
+          "description": "User chosen username",
+          "maxLength": 100
         },
         "email": {
           "type": "string",
-          "description": "User email address"
+          "description": "User email address",
+          "maxLength": 200
         },
         "createdAt": {
           "type": "string",
-          "description": "Account creation timestamp"
+          "description": "Account creation timestamp (ISO-8601)",
+          "maxLength": 64
         },
         "defaultBrokerId": {
           "type": "string",
-          "description": "Selected default broker ID"
+          "description": "Selected default broker ID",
+          "maxLength": 64
         },
         "defaultBrokerName": {
           "type": "string",
-          "description": "Selected default broker name"
+          "description": "Selected default broker name",
+          "maxLength": 120
         },
         "defaultBrokerUrl": {
           "type": "string",
-          "description": "Selected default broker portal URL"
+          "description": "Selected default broker portal URL",
+          "maxLength": 500
         }
       },
       "required": ["uid", "email"]
+    },
+    "thaiProgress": {
+      "title": "Thai Learning Progress",
+      "description": "Tracks daily 10-word Thai curriculum progress, streak, and quiz scores per user",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the learner",
+          "maxLength": 128
+        },
+        "currentDay": {
+          "type": "integer",
+          "description": "Active lesson day (1 to 10)"
+        },
+        "learnedWordIds": {
+          "type": "array",
+          "description": "List of mastered word IDs (max 200)"
+        },
+        "dailyCount": {
+          "type": "integer",
+          "description": "Words learned in the current study day"
+        },
+        "lastStudyDate": {
+          "type": "string",
+          "description": "Local YYYY-MM-DD date of most recent study action",
+          "maxLength": 32
+        },
+        "lastCompletedDate": {
+          "type": "string",
+          "description": "Local YYYY-MM-DD date when a 10-word day was last completed",
+          "maxLength": 32
+        },
+        "completedDays": {
+          "type": "array",
+          "description": "Completed lesson day numbers"
+        },
+        "streakDays": {
+          "type": "integer",
+          "description": "Consecutive days studied"
+        },
+        "politeMode": {
+          "type": "string",
+          "enum": ["male", "female"],
+          "description": "Preferred Thai polite ending particle",
+          "maxLength": 16
+        },
+        "lastQuizScore": {
+          "type": "integer",
+          "description": "Most recent quiz score (0 to 10)"
+        },
+        "lastQuizDay": {
+          "type": "integer",
+          "description": "Day number of most recent quiz (0 to 10)"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": [
+        "userId",
+        "currentDay",
+        "learnedWordIds",
+        "dailyCount",
+        "lastStudyDate",
+        "lastCompletedDate",
+        "completedDays",
+        "streakDays",
+        "politeMode",
+        "lastQuizScore",
+        "lastQuizDay",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/users" },
+      "description": "Private user profile and broker settings owned strictly by {userId}"
+    },
+    "/users/{userId}/thaiProgress/{progressId}": {
+      "schema": { "$ref": "#/entities/thaiProgress" },
+      "description": "Daily Thai learning progress state stored at document ID 'state' owned by {userId}"
     }
   }
 }

@@ -2560,12 +2560,28 @@ async function startServer() {
     "vanuatu",
   ]);
 
+  const TEST_PLAYING_CRICKET_NATIONS = new Set([
+    "afghanistan",
+    "australia",
+    "bangladesh",
+    "england",
+    "india",
+    "ireland",
+    "new zealand",
+    "pakistan",
+    "south africa",
+    "sri lanka",
+    "west indies",
+    "windies",
+    "zimbabwe",
+  ]);
+
   const DOMESTIC_LEAGUE_PATTERN =
     /\b(ipl|indian premier league|bbl|big bash|psl|cpl|sa20|ilt20|mlc|the hundred|vitality blast|t20 blast|county championship|sheffield shield|ranji|vijay hazare|syed mushtaq|duleep|irani|deodhar|plunket shield|ford trophy|super smash|global t20|lpl|bpl|major league cricket)\b/i;
 
-  function isSeniorNationalSide(name: string | null | undefined): boolean {
-    if (!name || typeof name !== "string") return false;
-    const normalized = name
+  function normalizeNationalSideName(name: string | null | undefined): string {
+    if (!name || typeof name !== "string") return "";
+    return name
       .trim()
       .toLowerCase()
       .replace(/^the\s+/i, "")
@@ -2573,16 +2589,37 @@ async function startServer() {
       .replace(/\s+(?:women|w)\s*$/i, "")
       .replace(/\s+/g, " ")
       .trim();
-
-    return INTERNATIONAL_CRICKET_NATIONS.has(normalized);
   }
 
-  function isInternationalCricketMatch(match: any): boolean {
-    const leagueName = typeof match?.league === "string" ? match.league : "";
+  function isSeniorNationalSide(name: string | null | undefined): boolean {
+    const normalized = normalizeNationalSideName(name);
+    if (!normalized) return false;
+    return INTERNATIONAL_CRICKET_NATIONS.has(normalized) || TEST_PLAYING_CRICKET_NATIONS.has(normalized);
+  }
+
+  function isTestPlayingNation(name: string | null | undefined): boolean {
+    const normalized = normalizeNationalSideName(name);
+    if (!normalized) return false;
+    return TEST_PLAYING_CRICKET_NATIONS.has(normalized);
+  }
+
+  function isTestNationCricketMatch(
+    homeName: string | null | undefined,
+    awayName: string | null | undefined,
+    leagueName: string | null | undefined
+  ): boolean {
     if (leagueName && DOMESTIC_LEAGUE_PATTERN.test(leagueName)) {
       return false;
     }
-    return isSeniorNationalSide(match?.home?.name) && isSeniorNationalSide(match?.away?.name);
+    return (
+      isSeniorNationalSide(homeName) &&
+      isSeniorNationalSide(awayName) &&
+      (isTestPlayingNation(homeName) || isTestPlayingNation(awayName))
+    );
+  }
+
+  function isInternationalCricketMatch(match: any): boolean {
+    return isTestNationCricketMatch(match?.home?.name, match?.away?.name, match?.league);
   }
 
   function sanitizeExternalImageUrl(rawUrl: string | null | undefined): string | null {
@@ -2976,7 +3013,13 @@ async function startServer() {
             outcomes: (primaryMarket?.outcomes || []).slice(0, 6),
           };
         })
-        .filter((ev) => ev.outcomes.length > 0)
+        .filter((ev) => {
+          if (ev.outcomes.length === 0) return false;
+          if (ev.sport.toLowerCase().includes("cricket")) {
+            return isTestNationCricketMatch(ev.homeTeam, ev.awayTeam, ev.league);
+          }
+          return true;
+        })
         .sort((a, b) => Number(b.isLive) - Number(a.isLive))
         .slice(0, limit);
 
